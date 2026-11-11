@@ -165,6 +165,10 @@ export interface DirectProductDraftInput {
   digitalFileName?: string;
   digitalFileType?: string;
   hasDigitalAsset?: boolean;
+  contactChannel?: 'cart' | 'telegram' | 'whatsapp' | 'email';
+  contactTelegram?: string;
+  contactWhatsApp?: string;
+  contactEmail?: string;
   summary: string;
   highlights: string[];
   deliveryNote: string;
@@ -806,6 +810,18 @@ function parseDirectProductDoc(
       typeof data.moderationNote === 'string' ? data.moderationNote : '',
     lastOrderRef:
       typeof data.lastOrderRef === 'string' ? data.lastOrderRef : '',
+    contactChannel:
+      data.contactChannel === 'telegram' ||
+      data.contactChannel === 'whatsapp' ||
+      data.contactChannel === 'email'
+        ? (data.contactChannel as 'telegram' | 'whatsapp' | 'email')
+        : 'cart',
+    contactTelegram:
+      typeof data.contactTelegram === 'string' ? data.contactTelegram : '',
+    contactWhatsApp:
+      typeof data.contactWhatsApp === 'string' ? data.contactWhatsApp : '',
+    contactEmail:
+      typeof data.contactEmail === 'string' ? data.contactEmail : '',
     summary: String(data.summary || ''),
     highlights: Array.isArray(data.highlights)
       ? data.highlights.map((h) => String(h)).slice(0, 4)
@@ -4020,6 +4036,16 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
       ? existing?.moderationNote || ''
       : 'Submitted for administrator review before public Store publication.';
 
+    const cleanContactChannel: 'cart' | 'telegram' | 'whatsapp' | 'email' =
+      input.contactChannel === 'telegram' ||
+      input.contactChannel === 'whatsapp' ||
+      input.contactChannel === 'email'
+        ? input.contactChannel
+        : 'cart';
+    const cleanContactTelegram = (input.contactTelegram || '').trim().slice(0, 120);
+    const cleanContactWhatsApp = (input.contactWhatsApp || '').trim().slice(0, 80);
+    const cleanContactEmail = (input.contactEmail || '').trim().slice(0, 120);
+
     const productId = isUpdate && input.id ? input.id : generateSafeDocId('prod');
     const path = `directProducts/${productId}`;
 
@@ -4047,6 +4073,10 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
           hasDigitalAsset,
           approvalStatus: enforcedApprovalStatus,
           moderationNote: enforcedModerationNote,
+          contactChannel: cleanContactChannel,
+          contactTelegram: cleanContactTelegram,
+          contactWhatsApp: cleanContactWhatsApp,
+          contactEmail: cleanContactEmail,
           summary: cleanSummary,
           highlights: cleanHighlights,
           deliveryNote: cleanDeliveryNote,
@@ -4075,6 +4105,10 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
           hasDigitalAsset,
           approvalStatus: enforcedApprovalStatus,
           moderationNote: enforcedModerationNote,
+          contactChannel: cleanContactChannel,
+          contactTelegram: cleanContactTelegram,
+          contactWhatsApp: cleanContactWhatsApp,
+          contactEmail: cleanContactEmail,
           summary: cleanSummary,
           highlights: cleanHighlights,
           deliveryNote: cleanDeliveryNote,

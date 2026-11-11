@@ -63,7 +63,7 @@ export const InlineFormattedText: React.FC<{
   isDarkSurface?: boolean;
 }> = ({ text, isDarkSurface = false }) => {
   const tokenRegex =
-    /(\[[^\]]+\]\(https?:\/\/[^)\s]+\)|\*\*[^*]+\*\*|\*[^*\n]+\*|https?:\/\/[^\s<>)"]+)/g;
+    /(<span style="color:[^"]+">[^<]+<\/span>|\[[^\]]+\]\(https?:\/\/[^)\s]+\)|\*\*[^*]+\*\*|\*[^*\n]+\*|https?:\/\/[^\s<>)"]+)/g;
   const parts = text.split(tokenRegex);
 
   const linkClass = isDarkSurface
@@ -74,6 +74,21 @@ export const InlineFormattedText: React.FC<{
     <>
       {parts.map((part, index) => {
         if (!part) return null;
+
+        const colorMatch = part.match(
+          /^<span style="color:([^"]+)">([^<]+)<\/span>$/
+        );
+        if (colorMatch) {
+          return (
+            <span
+              key={index}
+              style={{ color: colorMatch[1] }}
+              className="font-medium"
+            >
+              {colorMatch[2]}
+            </span>
+          );
+        }
 
         const linkMatch = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/);
         if (linkMatch) {

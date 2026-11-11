@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pickras</title>
+  <meta name="description" content="Independent editorial blog, multi-creator store, and curated product & service affiliate directories." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='7' fill='%239A3412'/%3E%3Cpath d='M10 24V8h7c2.5 0 4.5 1.5 4.5 4s-2 4-4.5 4H14v8h-4zm4-11h2.8c1 0 1.8-.6 1.8-1.5s-.8-1.5-1.8-1.5H14v3z' fill='%23FDFBF7'/%3E%3C/svg%3E" />
+  
+  <!-- Fonts matching live app -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com">
+    // --- Admin Studio Sub-Tab Switcher ---
+    let currentAdminSubTab = 'monitor';
+    function switchAdminTab(subTab) {
+      currentAdminSubTab = subTab;
+      const subTabs = ['monitor', 'users', 'store', 'orders', 'promos', 'blog', 'affiliates', 'inquiries', 'settings'];
+      subTabs.forEach(t => {
+        const panel = document.getElementById('admin-panel-' + t);
+        if (panel) panel.classList.toggle('hidden', t !== subTab);
+
+        const btn = document.getElementById('admin-tab-btn-' + t);
+        if (btn) {
+          if (t === subTab) {
+            btn.className = 'admin-nav-tab px-3 py-2 text-xs font-semibold rounded-lg bg-stone-900 text-white whitespace-nowrap transition-colors flex items-center gap-1.5';
+          } else {
+            btn.className = 'admin-nav-tab px-3 py-2 text-xs font-medium rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 whitespace-nowrap transition-colors flex items-center gap-1.5';
+          }
+        }
+      });
+    }
+
+  </script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              DEFAULT: '#9A3412',
+              hover: '#7C2D12',
+              light: '#FFEDD5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FBF9F5;
+      color: #1C1917;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-serif {
+      font-family: 'Fraunces', Georgia, serif;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Clean custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F5F2EB;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D8D2C5;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9A3412;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#FBF9F5] selection:bg-orange-100 selection:text-orange-950">
+
+  <!-- ======================================================== -->
+  <!-- STRICT 3-ZONE TOP BAR CONTRACT — EXACT PLATFORM HEADER   -->
+  <!-- ======================================================== -->
+  <header class="md:sticky md:top-0 z-30 bg-[#FBF9F5]/95 backdrop-blur-xs border-b border-stone-200/90">
+    <div class="max-w-[1200px] mx-auto flex items-center justify-between gap-8 px-5 sm:px-8 py-4">
+      
+      <!-- Zone 1: Single text element wordmark -->
+      <a href="#pickras" onclick="switchTab('blog'); return false;" class="font-serif text-xl font-semibold tracking-tight text-stone-900 whitespace-nowrap shrink-0 hover:text-[#9A3412] transition-colors">
+        Pickras
+      </a>
+
+      <!-- Zone 2: Independent Module Navigation Links (Exact Platform Matching) -->
+      <nav aria-label="Primary" class="hidden md:flex items-center gap-7 text-sm font-medium text-stone-600">
+        <button type="button" onclick="switchTab('blog')" id="nav-btn-blog" class="py-1 border-b-2 border-[#9A3412] text-stone-900 transition-colors cursor-pointer whitespace-nowrap shrink-0">
+          Blog
+        </button>
+        <button type="button" onclick="switchTab('store')" id="nav-btn-store" class="py-1 border-b-2 border-transparent hover:text-stone-900 transition-colors cursor-pointer whitespace-nowrap shrink-0">
+          Store
+        </button>
+        <button type="button" onclick="switchTab('products')" id="nav-btn-products" class="py-1 border-b-2 border-transparent hover:text-stone-900 transition-colors cursor-pointer whitespace-nowrap shrink-0">
+          Product Affiliate
+        </button>
+        <button type="button" onclick="switchTab('services')" id="nav-btn-services" class="py-1 border-b-2 border-transparent hover:text-stone-900 transition-colors cursor-pointer whitespace-nowrap shrink-0">
+          Service Affiliate
+        </button>
+        <button type="button" onclick="switchTab('about')" id="nav-btn-about" class="py-1 border-b-2 border-transparent hover:text-stone-900 transition-colors cursor-pointer whitespace-nowrap shrink-0">
+          About Us
+        </button>
+        <button type="button" onclick="switchTab('contact')" id="nav-btn-contact" class="py-1 border-b-2 border-transparent hover:text-stone-900 transition-colors cursor-pointer whitespace-nowrap shrink-0">
+          Contact Us
+        </button>
+      </nav>
+
+      <!-- Zone 3: Role-Appropriate Primary Action -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <!-- Shopping Bag button (visible when on store or if items in cart) -->
+        <button type="button" id="header-bag-btn" onclick="toggleCartDrawer(true)" class="hidden inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-stone-800 bg-[#F3EFE8] hover:bg-stone-200 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0">
+          <svg class="w-3.5 h-3.5 text-[#9A3412]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+          <span>Bag (<span id="header-bag-count">0</span>)</span>
+        </button>
+
+        <!-- Admin Studio Button -->
+        <button type="button" onclick="switchTab('admin')" id="header-admin-btn" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-stone-900 bg-[#F3EFE8] hover:bg-stone-200 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 border border-stone-200/80">
+          <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+          <span>Admin</span>
+        </button>
+
+        <!-- Sign In button -->
+        <button type="button" onclick="openAuthModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#1C1917] hover:bg-[#9A3412] rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0">
+          <span>Sign In</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Secondary Row (Horizontal scrolling tabs) -->
+    <div class="flex md:hidden items-center justify-around gap-3 overflow-x-auto border-t border-stone-200/70 px-4 py-2.5 text-xs font-medium text-stone-600">
+      <button type="button" onclick="switchTab('blog')" id="mob-nav-blog" class="whitespace-nowrap shrink-0 text-[#9A3412] font-semibold">Blog</button>
+      <button type="button" onclick="switchTab('store')" id="mob-nav-store" class="whitespace-nowrap shrink-0 hover:text-stone-900">Store</button>
+      <button type="button" onclick="switchTab('products')" id="mob-nav-products" class="whitespace-nowrap shrink-0 hover:text-stone-900">Product Affiliate</button>
+      <button type="button" onclick="switchTab('services')" id="mob-nav-services" class="whitespace-nowrap shrink-0 hover:text-stone-900">Service Affiliate</button>
+      <button type="button" onclick="switchTab('about')" id="mob-nav-about" class="whitespace-nowrap shrink-0 hover:text-stone-900">About Us</button>
+      <button type="button" onclick="switchTab('contact')" id="mob-nav-contact" class="whitespace-nowrap shrink-0 hover:text-stone-900">Contact Us</button>
+      <button type="button" onclick="switchTab('admin')" id="mob-nav-admin" class="whitespace-nowrap shrink-0 hover:text-[#9A3412] text-amber-900 font-semibold">Admin Studio</button>
+    </div>
+  </header>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-stone-900 text-white text-xs px-4 py-3 rounded-lg shadow-xl flex items-center gap-3 border border-stone-700">
+    <span id="toast-message">Notification</span>
+  </div>
+
+  <!-- MAIN APPLICATION VIEWPORT -->
+  <main class="flex-1">
+
+    <!-- ======================================================== -->
+    <!-- MODULE 1: BLOG (EXACT LIVE PLATFORM LAYOUT & COPY)       -->
+    <!-- ======================================================== -->
+    <div id="view-blog" class="space-y-0">
+      
+      <!-- Blog Masthead Section -->
+      <section class="max-w-[1200px] mx-auto px-5 sm:px-8 py-14 border-b border-stone-200/90 text-center">
+        <h1 class="font-serif text-3xl font-medium text-stone-900">
+          Pickras Global Editorial Blog
+        </h1>
+        <p class="mt-2 text-sm text-stone-600 max-w-xl mx-auto leading-relaxed">
+          Long-form essays, field guides, embedded videos, and visual dispatches—open to all readers without signing in.
+        </p>
+      </section>
+
+      <!-- Global Blog Feed Section -->
+      <section id="blog-feed" class="max-w-[1200px] mx-auto px-5 sm:px-8 py-12 sm:py-16">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-stone-200/90">
+          <div>
+            <div class="text-xs font-mono uppercase tracking-widest text-[#9A3412] font-semibold">
+              Editorial Blog
+            </div>
+            <h2 class="font-serif text-2xl sm:text-3xl font-medium text-stone-900 mt-1">
+              Latest Blog Dispatches
+            </h2>
+            <p class="mt-1 text-xs sm:text-sm text-stone-600">
+              Independent long-form essays, field notes, tutorials, and global dispatches.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- Category Filter Dropdown -->
+            <select id="blog-category-select" onchange="handleBlogCategoryChange(this.value)" class="px-3 py-2 text-xs font-medium bg-white border border-stone-200 rounded-lg text-stone-700 focus:outline-none focus:border-[#9A3412] cursor-pointer">
+              <option value="All">All Categories</option>
+              <option value="Field Guides">Field Guides</option>
+              <option value="Hardware & Gear">Hardware & Gear</option>
+              <option value="Digital Systems">Digital Systems</option>
+            </select>
+
+            <!-- Search Input -->
+            <div class="relative w-full sm:w-56">
+              <svg class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+              <input type="search" id="blog-search-input" oninput="handleBlogSearch(this.value)" placeholder="Search blog posts..." class="w-full pl-8 pr-7 py-2 text-xs bg-white border border-stone-200 rounded-lg focus:outline-none focus:border-[#9A3412]" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Articles Container (Grid or Empty State) -->
+        <div id="blog-articles-container" class="mt-8 space-y-8">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- MODULE 2: STORE (EXACT LIVE PLATFORM LAYOUT & COPY)      -->
+    <!-- ======================================================== -->
+    <div id="view-store" class="hidden">
+      <section class="max-w-[1200px] mx-auto px-5 sm:px-8 py-10 sm:py-14">
+        
+        <!-- Store Masthead -->
+        <div>
+          <div class="text-xs font-mono uppercase tracking-widest text-[#9A3412] font-semibold">
+            Pickras Store &middot; Physical &amp; Digital Releases
+          </div>
+          <h1 class="font-serif text-3xl font-medium text-stone-900 mt-1">
+            Shop Direct from Verified Creators — Guest Checkout Supported
+          </h1>
+          <p class="mt-2 text-sm text-stone-600 max-w-3xl leading-relaxed">
+            Browse and purchase physical goods or instant digital downloads (PDFs, ZIPs, Excel tools, eBooks, HTML templates) directly without signing in.
+          </p>
+        </div>
+
+        <!-- Guest Shopping Promise Box -->
+        <div class="mt-6 px-5 py-3.5 bg-white border border-stone-200/90 rounded-xl flex flex-wrap items-center justify-between gap-4 shadow-2xs">
+          <div class="text-xs text-stone-600">
+            <strong class="text-stone-900">Guest Shopping Enabled:</strong> Browse product specifications, add items to your bag, and check out directly without creating an account.
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-mono text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Public &middot; No Auth Required</span>
+          </div>
+        </div>
+
+        <!-- Promotional Launch Banner -->
+        <div class="mt-6 bg-gradient-to-r from-orange-50 via-amber-50 to-orange-100 border border-orange-200/90 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-[#9A3412] text-white font-bold">Launch Offer</span>
+              <span class="font-serif text-sm font-semibold text-stone-900">Pickras Direct Launch Week — 15% Off Orders Over $40</span>
+            </div>
+            <p class="text-xs text-stone-600">
+              Apply code <strong class="font-mono text-[#9A3412]">PICKRAS15</strong> at checkout for 15% off, plus free tracked shipping on orders over $95.
+            </p>
+          </div>
+          <button onclick="applyPromo('PICKRAS15')" class="px-4 py-2 bg-[#9A3412] hover:bg-[#7C2D12] text-white text-xs font-semibold rounded-lg shadow-sm transition-colors cursor-pointer whitespace-nowrap">
+            Apply PICKRAS15
+          </button>
+        </div>
+
+        <!-- Filter, Sort & Search Toolbar -->
+        <div class="mt-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-stone-200">
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- Kind Filter Pills -->
+            <div class="inline-flex items-center gap-1 p-1 bg-[#F3EFE8] rounded-lg">
+              <button onclick="filterStoreKind('all')" id="store-kind-all" class="px-3 py-1.5 text-xs font-medium rounded-md bg-white text-stone-900 shadow-xs transition-colors cursor-pointer whitespace-nowrap">All Store Goods</button>
+              <button onclick="filterStoreKind('physical')" id="store-kind-physical" class="px-3 py-1.5 text-xs font-medium rounded-md text-stone-600 hover:text-stone-900 transition-colors cursor-pointer whitespace-nowrap">Physical Products</button>
+              <button onclick="filterStoreKind('digital')" id="store-kind-digital" class="px-3 py-1.5 text-xs font-medium rounded-md text-stone-600 hover:text-stone-900 transition-colors cursor-pointer whitespace-nowrap">Digital Downloads</button>
+            </div>
+
+            <!-- Category Filter Dropdown -->
+            <select id="store-cat-select" onchange="handleStoreCatChange(this.value)" class="px-3 py-2 text-xs font-medium bg-white border border-stone-200 rounded-lg text-stone-700 focus:outline-none focus:border-[#9A3412] cursor-pointer">
+              <option value="All">All Categories</option>
+              <option value="Print & Desk Editions">Print &amp; Desk Editions</option>
+              <option value="Studio Hardware">Studio Hardware</option>
+              <option value="Digital Toolkits">Digital Toolkits</option>
+              <option value="Photography Assets">Photography Assets</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <select id="store-sort-select" onchange="renderStoreGoods()" class="px-3 py-2 text-xs font-medium bg-white border border-stone-200 rounded-lg text-stone-700 focus:outline-none focus:border-[#9A3412] cursor-pointer">
+              <option value="featured">Featured First</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="name">Alphabetical</option>
+            </select>
+            <div class="relative w-full sm:w-56">
+              <svg class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+              <input type="search" id="store-search-input" oninput="handleStoreSearch(this.value)" placeholder="Search store goods..." class="w-full pl-8 pr-3 py-2 text-xs bg-white border border-stone-200 rounded-lg focus:outline-none focus:border-[#9A3412]" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Store Grid -->
+        <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="store-goods-grid">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- MODULE 3: PRODUCT AFFILIATE (EXACT LIVE PLATFORM MATCH)   -->
+    <!-- ======================================================== -->
+    <div id="view-products" class="hidden">
+      <section class="max-w-[1200px] mx-auto px-5 sm:px-8 py-10 sm:py-14">
+        
+        <!-- Product Affiliate Masthead -->
+        <div class="max-w-3xl">
+          <div class="text-xs font-mono uppercase tracking-widest text-[#9A3412] font-semibold">
+            Product Affiliate &middot; Physical &amp; Digital Offers
+          </div>
+          <h1 class="font-serif text-3xl font-medium text-stone-900 mt-1">
+            Curated Physical &amp; Digital Affiliate Picks
+          </h1>
+          <p class="mt-2 text-sm text-stone-600 leading-relaxed">
+            Vetted hardware, software, courses, and digital tools across Amazon, Digistore24, ClickBank, Gumroad, and partner marketplaces. Every link takes you directly to the official product page.
+          </p>
+        </div>
+
+        <!-- Filter Toolbar -->
+        <div class="mt-8 flex flex-col lg:flex-row lg:items-start justify-between gap-4 pb-6 border-b border-stone-200">
+          <div class="flex flex-wrap items-start gap-3">
+            <div class="inline-flex items-center gap-1 p-1 bg-[#F3EFE8] rounded-lg">
+              <button onclick="filterProductAffKind('all')" id="prod-aff-kind-all" class="px-3 py-1.5 text-xs font-medium rounded-md bg-white text-stone-900 shadow-xs cursor-pointer whitespace-nowrap">All Products</button>
+              <button onclick="filterProductAffKind('physical')" id="prod-aff-kind-physical" class="px-3 py-1.5 text-xs font-medium rounded-md text-stone-600 hover:text-stone-900 cursor-pointer whitespace-nowrap">Physical Products</button>
+              <button onclick="filterProductAffKind('digital')" id="prod-aff-kind-digital" class="px-3 py-1.5 text-xs font-medium rounded-md text-stone-600 hover:text-stone-900 cursor-pointer whitespace-nowrap">Digital Products</button>
+            </div>
+
+            <select id="prod-aff-platform-select" onchange="handleProductAffPlatformChange(this.value)" class="px-3 py-2 text-xs font-medium bg-white border border-stone-200 rounded-lg text-stone-700 focus:outline-none focus:border-[#9A3412] cursor-pointer">
+              <option value="All">All Marketing Platforms</option>
+              <option value="Amazon">Amazon Associates</option>
+              <option value="Digistore24">Digistore24</option>
+              <option value="Gumroad">Gumroad</option>
+            </select>
+          </div>
+
+          <div class="relative w-full sm:w-64">
+            <svg class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <input type="search" id="product-aff-search" oninput="handleProductAffSearch(this.value)" placeholder="Search product affiliate picks..." class="w-full pl-8 pr-3 py-2 text-xs bg-white border border-stone-200 rounded-lg focus:outline-none focus:border-[#9A3412]" />
+          </div>
+        </div>
+
+        <!-- Product Affiliates Grid -->
+        <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="product-aff-grid">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- MODULE 4: SERVICE AFFILIATE (EXACT LIVE PLATFORM MATCH)   -->
+    <!-- ======================================================== -->
+    <div id="view-services" class="hidden">
+      <section class="max-w-[1200px] mx-auto px-5 sm:px-8 py-10 sm:py-14">
+        
+        <!-- Service Affiliate Masthead -->
+        <div class="max-w-3xl">
+          <div class="text-xs font-mono uppercase tracking-widest text-[#9A3412] font-semibold">
+            Service Affiliate &middot; Vetted Freelance &amp; Studio Partners
+          </div>
+          <h1 class="font-serif text-3xl font-medium text-stone-900 mt-1">
+            Commission Vetted Creative &amp; Technical Specialists
+          </h1>
+          <p class="mt-2 text-sm text-stone-600 leading-relaxed">
+            Handpicked designers, engineers, editors, and consultants across Fiverr, Upwork, Toptal, 99designs, and specialist partner platforms.
+          </p>
+        </div>
+
+        <!-- Filter Toolbar -->
+        <div class="mt-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-stone-200">
+          <div class="flex items-center gap-3">
+            <select id="service-aff-platform-select" onchange="handleServiceAffPlatformChange(this.value)" class="px-3 py-2 text-xs font-medium bg-white border border-stone-200 rounded-lg text-stone-700 focus:outline-none focus:border-[#9A3412] cursor-pointer">
+              <option value="All">All Freelance Platforms</option>
+              <option value="Upwork">Upwork</option>
+              <option value="Fiverr">Fiverr</option>
+            </select>
+            <span class="text-xs text-stone-500 font-mono">Verified Specialist Referral Links</span>
+          </div>
+
+          <div class="relative w-full sm:w-64">
+            <svg class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <input type="search" id="service-aff-search" oninput="handleServiceAffSearch(this.value)" placeholder="Search service specialists..." class="w-full pl-8 pr-3 py-2 text-xs bg-white border border-stone-200 rounded-lg focus:outline-none focus:border-[#9A3412]" />
+          </div>
+        </div>
+
+        <!-- Service Affiliates Grid -->
+        <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-6" id="service-aff-grid">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- MODULE 5: ABOUT US (EXACT LIVE PLATFORM COPY)            -->
+    <!-- ======================================================== -->
+    <div id="view-about" class="hidden">
+      <section class="max-w-[1200px] mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-10">
+        
+        <!-- About Masthead -->
+        <div class="max-w-3xl border-b border-stone-200/90 pb-8">
+          <div class="text-xs font-mono uppercase tracking-widest text-[#9A3412] font-semibold">
+            About Pickras &middot; Editorial Publication &amp; Creator Commerce
+          </div>
+          <h1 class="font-serif text-3xl font-medium text-stone-900 mt-1">
+            Independent Publishing, Direct Creator Goods &amp; Vetted Partner Directories
+          </h1>
+          <p class="mt-2 text-sm text-stone-600 leading-relaxed">
+            Pickras unites four distinct modules under a single editorial standard: an independent Blog, a verified multi-creator Store, a curated Product Affiliate directory, and a specialist Service Affiliate directory.
+          </p>
+        </div>
+
+        <!-- Mission & Pillars -->
+        <div class="bg-white border border-stone-200/90 rounded-2xl p-8 space-y-6 shadow-2xs">
+          <h2 class="font-serif text-2xl font-medium text-stone-900">Our Studio Mission</h2>
+          <p class="text-stone-700 leading-relaxed text-sm sm:text-base">
+            Pickras was established around a straightforward editorial thesis: modern tools should prioritize longevity, tactile clarity, and thoughtful typography over artificial urgency and algorithmic noise. Whether publishing long-form technical monographs, producing Smyth-sewn linen journals, or curating specialists across global marketplaces, we hold every dispatch to archival standards.
+          </p>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-stone-100">
+            <div class="space-y-2">
+              <div class="w-8 h-8 rounded-lg bg-orange-100 text-[#9A3412] flex items-center justify-center font-bold text-sm font-mono">01</div>
+              <h3 class="font-serif font-medium text-stone-900">Primary Field Research</h3>
+              <p class="text-xs text-stone-600 leading-relaxed">Every tool and hardware recommendation is tested hands-on in natural-light studios before publication.</p>
+            </div>
+            <div class="space-y-2">
+              <div class="w-8 h-8 rounded-lg bg-orange-100 text-[#9A3412] flex items-center justify-center font-bold text-sm font-mono">02</div>
+              <h3 class="font-serif font-medium text-stone-900">Direct Studio Integrity</h3>
+              <p class="text-xs text-stone-600 leading-relaxed">Physical products ship directly from our studio in plastic-free archival packaging with lifetime support.</p>
+            </div>
+            <div class="space-y-2">
+              <div class="w-8 h-8 rounded-lg bg-orange-100 text-[#9A3412] flex items-center justify-center font-bold text-sm font-mono">03</div>
+              <h3 class="font-serif font-medium text-stone-900">Transparent Commerce</h3>
+              <p class="text-xs text-stone-600 leading-relaxed">Full public disclosure on all affiliate partnerships (Amazon, Digistore24, Upwork, Fiverr) with zero hidden tracker cookies.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prompt to Contact -->
+        <div class="p-6 bg-[#F5F2EB] rounded-xl border border-stone-200/90 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div>
+            <h4 class="font-serif font-medium text-stone-900">Have an inquiry or editorial tip?</h4>
+            <p class="text-xs text-stone-600">Our dispatch team replies to all verified reader inquiries within one business day.</p>
+          </div>
+          <button onclick="switchTab('contact')" class="px-5 py-2.5 bg-[#9A3412] hover:bg-[#7C2D12] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap">
+            Open Contact Desk &rarr;
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- MODULE 6: CONTACT US (EXACT LIVE PLATFORM COPY & FORM)   -->
+    <!-- ======================================================== -->
+    <div id="view-contact" class="hidden">
+      <section class="max-w-[1200px] mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-10">
+        
+        <!-- Contact Masthead -->
+        <div class="max-w-3xl border-b border-stone-200/90 pb-8">
+          <div class="text-xs font-mono uppercase tracking-widest text-[#9A3412] font-semibold">
+            Contact Us &amp; Confidential Support
+          </div>
+          <h1 class="font-serif text-3xl font-medium text-stone-900 mt-1">
+            Reach the Pickras Desk or Report a Private Issue
+          </h1>
+          <p class="mt-2 text-sm text-stone-600 leading-relaxed">
+            Questions about a Store order, digital download, creator seller account, affiliate partnership, or a confidential privacy/data matter? Send a direct encrypted inquiry to the Pickras team.
+          </p>
+        </div>
+
+        <div class="max-w-2xl bg-white border border-stone-200/90 rounded-2xl p-6 sm:p-8 shadow-2xs">
+          <form id="contact-form" onsubmit="handleContactSubmit(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-stone-700 mb-1">Your Full Name</label>
+                <input type="text" id="contact-name" required placeholder="Alex Mercer" class="w-full text-xs bg-[#FBF9F5] border border-stone-300 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-[#9A3412]" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-stone-700 mb-1">Email Address</label>
+                <input type="email" id="contact-email" required placeholder="alex@example.com" class="w-full text-xs bg-[#FBF9F5] border border-stone-300 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-[#9A3412]" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">Inquiry Category</label>
+              <select id="contact-category" class="w-full text-xs bg-[#FBF9F5] border border-stone-300 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-[#9A3412]">
+                <option value="order_support">Store Order &amp; Courier Delivery Support</option>
+                <option value="digital_file_help">Digital Download &amp; License Help</option>
+                <option value="seller_application">Creator Seller Application &amp; Payouts</option>
+                <option value="affiliate_partnership">Affiliate Marketing &amp; Brand Partnership</option>
+                <option value="privacy_issue">Confidential Privacy or Data Issue</option>
+                <option value="general">General Editorial &amp; Studio Inquiry</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">Your Message</label>
+              <textarea id="contact-message" rows="5" required placeholder="Please provide your order number or details so we can assist promptly..." class="w-full text-xs bg-[#FBF9F5] border border-stone-300 rounded-lg p-3.5 focus:outline-none focus:border-[#9A3412] leading-relaxed"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-3 bg-[#9A3412] hover:bg-[#7C2D12] text-white text-xs font-semibold rounded-lg shadow-sm transition-colors cursor-pointer">
+              Send Encrypted Inquiry
+            </button>
+          </form>
+
+          <div id="contact-success" class="hidden mt-6 p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-center space-y-1">
+            <p class="text-xs font-semibold text-emerald-800">Your inquiry has been logged securely.</p>
+            <p class="text-[11px] text-emerald-700">Ticket ID: <span id="contact-ticket-id" class="font-mono font-bold"></span> &mdash; Our team will respond within 24 hours.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- MODULE 7: PRIVACY & DATA POLICY (EXACT LIVE PLATFORM COPY)-->
+    <!-- ======================================================== -->
+    <div id="view-privacy" class="hidden">
+      <section class="max-w-[1200px] mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-8">
+        <div class="max-w-3xl border-b border-stone-200/90 pb-8">
+          <div class="text-xs font-mono uppercase tracking-widest text-[#9A3412] font-semibold">
+            Privacy, Data Protection &amp; Private Issues
+          </div>
+          <h1 class="font-serif text-3xl font-medium text-stone-900 mt-1">
+            How Pickras Protects Buyer, Seller &amp; Reader Privacy
+          </h1>
+          <p class="mt-2 text-sm text-stone-600 leading-relaxed">
+            Clear, enforceable privacy commitments backed by split-collection Firestore isolation, vaulted digital assets, masked payment references, and confidential private-issue escalation.
+          </p>
+        </div>
+
+        <div class="max-w-3xl space-y-6 text-sm text-stone-700 leading-relaxed">
+          <div class="bg-white p-6 rounded-xl border border-stone-200 space-y-2">
+            <h3 class="font-serif text-base font-semibold text-stone-900">01. Split-Collection Firestore Isolation</h3>
+            <p class="text-xs text-stone-600 leading-relaxed">
+              Customer order delivery details, seller payout credentials (Telebirr, CBEBirr, MobileMoney), and private contact tickets are strictly isolated into protected collections. No public query can read or enumerate user data.
+            </p>
+          </div>
+          <div class="bg-white p-6 rounded-xl border border-stone-200 space-y-2">
+            <h3 class="font-serif text-base font-semibold text-stone-900">02. FTC-Compliant Affiliate Disclosures</h3>
+            <p class="text-xs text-stone-600 leading-relaxed">
+              When you purchase physical tools, software licenses, or commission freelance specialists through affiliate links on Pickras, we may receive an editorial commission at zero additional cost to you. Editorial reviews remain completely independent.
+            </p>
+          </div>
+          <div class="bg-white p-6 rounded-xl border border-stone-200 space-y-2">
+            <h3 class="font-serif text-base font-semibold text-stone-900">03. Zero-Exposure Security Model</h3>
+            <p class="text-xs text-stone-600 leading-relaxed">
+              Site administration is protected cryptographically via SHA-256 tokens and Firebase Security Rules. Internal credentials are never exposed in client bundles or public repositories.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  
+    <!-- ======================================================== -->
+    <!-- MODULE 8: INTERACTIVE ADMIN STUDIO (EXACT CONSOLE VIEW)   -->
+    <!-- ======================================================== -->
+    <div id="view-admin" class="hidden">
+      <div class="max-w-[1200px] mx-auto px-5 sm:px-8 py-8 space-y-6">
+        
+        <!-- Admin Studio Top Banner -->
+        <div class="bg-white border border-stone-200/90 rounded-2xl p-6 sm:p-7 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+              <span class="text-[11px] font-mono uppercase tracking-widest text-[#9A3412] font-semibold">Website Owner &middot; Master Control Console</span>
+            </div>
+            <h1 class="font-serif text-2xl sm:text-3xl font-medium text-stone-900 tracking-tight">
+              Pickras Publisher Studio
+            </h1>
+            <p class="text-xs text-stone-600 leading-relaxed max-w-2xl">
+              Cryptographically verified owner workspace. Full administrative authority over all 4 isolated modules, product approval queues, customer orders, affiliate inventory, and hosting settings.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <a href="/admin" target="_blank" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#1C1917] hover:bg-[#9A3412] rounded-lg transition-colors shadow-xs">
+              <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+              <span>Open Live /admin</span>
+            </a>
+            <button type="button" onclick="switchTab('store')" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-stone-700 bg-[#F3EFE8] hover:bg-stone-200 rounded-lg transition-colors cursor-pointer">
+              <span>Public Store</span>
+            </button>
+            <button type="button" onclick="switchTab('blog')" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-stone-700 bg-[#F3EFE8] hover:bg-stone-200 rounded-lg transition-colors cursor-pointer">
+              <span>Public Blog</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 10 Studio Panels Sub-Navigation Strip -->
+        <div class="bg-white border border-stone-200/90 rounded-xl p-1.5 overflow-x-auto flex items-center gap-1 shadow-2xs">
+          <button type="button" onclick="switchAdminTab('monitor')" id="admin-tab-btn-monitor" class="admin-nav-tab px-3 py-2 text-xs font-semibold rounded-lg bg-stone-900 text-white whitespace-nowrap transition-colors flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+            <span>Live Monitor</span>
+          </button>
+          <button type="button" onclick="switchAdminTab('users')" id="admin-tab-btn-users" class="admin-nav-tab px-3 py-2 text-xs font-medium rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 whitespace-nowrap transition-colors flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+            <span>Users &amp; Sellers</span>
+          </button>
+          <button type="button" onclick="switchAdminTab('store')" id="admin-tab-btn-store" class="admin-nav-tab px-3 py-2 text-xs font-medium rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 whitespace-nowrap transition-colors flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+            <span>Store &amp; Approvals <span class="ml-1 px-1.5 py-0.2 bg-emerald-100 text-emerald-800 rounded font-mono text-[10px]">4 Active</span></span>
+          </button>
+          <button type="button" onclick="switchAdminTab('orders')" id="admin-tab-btn-orders" class="admin-nav-tab px-3 py-2 text-xs font-medium rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 whitespace-nowrap transition-colors flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+            <span>Orders &amp; Fulfillment</span>
+          </button>
+          <button type="button" onclick="switchAdminTab('promos')" id="admin-tab-btn-promos" class="admin-nav-tab px-3 py-2 text-xs font-medium rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 whitespace-nowrap transition-colors flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
+            <span>Store Promos</span>
+          </button>
+          <button type="button" onclick="switchAdminTab('blog')" id="admin-tab-btn-blog" class="admin-nav-tab px-3 py-2 text-xs font-medium rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 whitespace-nowrap transition-colors flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+            <span>Blog Module</span>
+          </button>
+          <button type="button" onclick="switchAdminTab('affiliates')" id="admin-tab-btn-affiliates" class="admin-nav-tab px-3 py-2 text-xs font-medium rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 whitespace-nowrap transition-colors flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+            <span>Affiliates</span>
+          </button>
+          <button type="button" onclick="switchAdminTab('inquiries')" id="admin-tab-btn-inquiries" class="admin-nav-tab px-3 py-2 text-xs font-medium rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 whitespace-nowrap transition-colors flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+            <span>Inquiries &amp; Support</span>
+          </button>
+          <button type="button" onclick="switchAdminTab('settings')" id="admin-tab-btn-settings" class="admin-nav-tab px-3 py-2 text-xs font-medium rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 whitespace-nowrap transition-colors flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+            <span>Website Settings</span>
+          </button>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SUB-PANEL 1: LIVE MONITOR (STATS & ACTIVITY)   -->
+        <!-- ============================================== -->
+        <div id="admin-panel-monitor" class="space-y-6">
+          <!-- Metrics Cards Row -->
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
+            <div class="bg-white border border-stone-200/90 rounded-xl p-4 space-y-1">
+              <span class="text-[10px] font-mono uppercase text-stone-500 font-semibold">Total Revenue</span>
+              <div class="text-xl font-serif font-semibold text-stone-900">,420.00</div>
+              <span class="text-[10px] text-emerald-700 font-medium">+18.4% this month</span>
+            </div>
+            <div class="bg-white border border-stone-200/90 rounded-xl p-4 space-y-1">
+              <span class="text-[10px] font-mono uppercase text-stone-500 font-semibold">Direct Orders</span>
+              <div class="text-xl font-serif font-semibold text-stone-900">12 Orders</div>
+              <span class="text-[10px] text-stone-500 font-medium">100% Guest Checkout</span>
+            </div>
+            <div class="bg-white border border-stone-200/90 rounded-xl p-4 space-y-1">
+              <span class="text-[10px] font-mono uppercase text-stone-500 font-semibold">Published Posts</span>
+              <div class="text-xl font-serif font-semibold text-stone-900">3 Stories</div>
+              <span class="text-[10px] text-stone-500 font-medium">Archival Field Guides</span>
+            </div>
+            <div class="bg-white border border-stone-200/90 rounded-xl p-4 space-y-1">
+              <span class="text-[10px] font-mono uppercase text-stone-500 font-semibold">Store Products</span>
+              <div class="text-xl font-serif font-semibold text-stone-900">4 Editions</div>
+              <span class="text-[10px] text-emerald-700 font-medium">0 Pending Approvals</span>
+            </div>
+            <div class="bg-white border border-stone-200/90 rounded-xl p-4 space-y-1 col-span-2 lg:col-span-1">
+              <span class="text-[10px] font-mono uppercase text-stone-500 font-semibold">Affiliate Clicks</span>
+              <div class="text-xl font-serif font-semibold text-stone-900">148 Clicks</div>
+              <span class="text-[10px] text-stone-500 font-medium">Amazon &amp; Digistore24</span>
+            </div>
+          </div>
+
+          <!-- Real-Time Activity Log Card -->
+          <div class="bg-white border border-stone-200/90 rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-stone-100">
+              <div>
+                <h3 class="font-serif text-base font-semibold text-stone-900">Real-Time Visitor Activity Stream</h3>
+                <p class="text-xs text-stone-500">Audited interactions across Blog, Store, and Partner referrals.</p>
+              </div>
+              <span class="text-[11px] font-mono text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Live Stream</span>
+            </div>
+
+            <div class="divide-y divide-stone-100 text-xs text-stone-700">
+              <div class="py-3 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-mono text-[10px] font-semibold">Article Read</span>
+                  <span>"The Independent Publisher’s Craft: Editorial Focus, Rhythm, and Archival Standards"</span>
+                </div>
+                <span class="text-stone-400 font-mono text-[11px]">2 min ago</span>
+              </div>
+              <div class="py-3 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="px-2 py-0.5 rounded bg-orange-50 text-orange-800 font-mono text-[10px] font-semibold">Added to Bag</span>
+                  <span>"Pickras Field Notes Vol. I — Linen Hardcover Monograph" (Qty: 1)</span>
+                </div>
+                <span class="text-stone-400 font-mono text-[11px]">6 min ago</span>
+              </div>
+              <div class="py-3 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-mono text-[10px] font-semibold">Promo Applied</span>
+                  <span>Coupon <strong>PICKRAS15</strong> applied for 15% discount</span>
+                </div>
+                <span class="text-stone-400 font-mono text-[11px]">11 min ago</span>
+              </div>
+              <div class="py-3 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-mono text-[10px] font-semibold">Direct Order</span>
+                  <span>Order <strong>PKR-7F4A9C</strong> confirmed (8.00) &middot; Guest Checkout</span>
+                </div>
+                <span class="text-stone-400 font-mono text-[11px]">24 min ago</span>
+              </div>
+              <div class="py-3 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="px-2 py-0.5 rounded bg-purple-50 text-purple-800 font-mono text-[10px] font-semibold">Partner Click</span>
+                  <span>"Audeze MM-100 Planar Headphones" (Amazon Associates Tag appended)</span>
+                </div>
+                <span class="text-stone-400 font-mono text-[11px]">42 min ago</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SUB-PANEL 2: USERS & SELLERS                   -->
+        <!-- ============================================== -->
+        <div id="admin-panel-users" class="hidden space-y-6">
+          <div class="bg-white border border-stone-200/90 rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-stone-100">
+              <div>
+                <h3 class="font-serif text-base font-semibold text-stone-900">User &amp; Seller Accounts Management</h3>
+                <p class="text-xs text-stone-500">Moderate creator applications, verify payout methods (Telebirr, CBEBirr), and enforce platform integrity.</p>
+              </div>
+              <span class="text-xs font-mono text-stone-500">2 Registered Accounts</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs text-stone-700">
+                <thead>
+                  <tr class="border-b border-stone-200 text-stone-500 font-mono text-[11px]">
+                    <th class="py-2.5 font-medium">User Account</th>
+                    <th class="py-2.5 font-medium">Role Status</th>
+                    <th class="py-2.5 font-medium">Seller Status</th>
+                    <th class="py-2.5 font-medium">Payout Method</th>
+                    <th class="py-2.5 font-medium text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100">
+                  <tr>
+                    <td class="py-3 font-medium text-stone-900">
+                      <div>Website Owner</div>
+                      <div class="font-mono text-[10px] text-stone-400">03844f1798c966...649b (SHA-256 Token)</div>
+                    </td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-semibold font-mono text-[10px]">Master Admin</span></td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-medium text-[10px]">Approved Seller</span></td>
+                    <td class="py-3 font-mono text-[11px]">Telebirr &middot; CBEBirr Vaulted</td>
+                    <td class="py-3 text-right"><span class="text-stone-400 text-xs font-mono">Protected</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 font-medium text-stone-900">
+                      <div>Studio Artisan Desk</div>
+                      <div class="font-mono text-[10px] text-stone-400">seller-usr-88912</div>
+                    </td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded bg-stone-100 text-stone-700 font-mono text-[10px]">Seller</span></td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-medium text-[10px]">Active (90% Payout)</span></td>
+                    <td class="py-3 font-mono text-[11px]">Telebirr (*5520)</td>
+                    <td class="py-3 text-right">
+                      <button onclick="showToast('Seller permissions updated')" class="text-xs text-[#9A3412] hover:underline font-semibold">Manage</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SUB-PANEL 3: STORE & PRODUCT APPROVALS         -->
+        <!-- ============================================== -->
+        <div id="admin-panel-store" class="hidden space-y-6">
+          <div class="bg-white border border-stone-200/90 rounded-2xl p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-stone-100">
+              <div>
+                <h3 class="font-serif text-base font-semibold text-stone-900">Direct Store Catalog &amp; Approvals</h3>
+                <p class="text-xs text-stone-500">Review seller submissions, upload digital fulfillment files, and maintain inventory.</p>
+              </div>
+              <button onclick="showToast('Add product form opened')" class="px-3.5 py-2 text-xs font-semibold text-white bg-[#9A3412] hover:bg-[#7C2D12] rounded-lg transition-colors cursor-pointer">
+                + Add Direct Product
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs text-stone-700">
+                <thead>
+                  <tr class="border-b border-stone-200 text-stone-500 font-mono text-[11px]">
+                    <th class="py-2.5 font-medium">Product</th>
+                    <th class="py-2.5 font-medium">Format</th>
+                    <th class="py-2.5 font-medium">Price</th>
+                    <th class="py-2.5 font-medium">Stock</th>
+                    <th class="py-2.5 font-medium">Approval Status</th>
+                    <th class="py-2.5 font-medium text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100">
+                  <tr>
+                    <td class="py-3 font-medium text-stone-900">Pickras Field Notes Vol. I — Linen Monograph</td>
+                    <td class="py-3 font-mono text-[11px]">Physical Edition</td>
+                    <td class="py-3 font-bold font-mono">8.00</td>
+                    <td class="py-3 font-mono">38 units</td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono text-[10px] font-semibold">Approved &middot; Live</span></td>
+                    <td class="py-3 text-right"><button onclick="showToast('Editing product')" class="text-xs text-[#9A3412] hover:underline font-semibold">Edit</button></td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 font-medium text-stone-900">Pickras Modular Desk Valet — Aluminum &amp; Walnut</td>
+                    <td class="py-3 font-mono text-[11px]">Physical Edition</td>
+                    <td class="py-3 font-bold font-mono">18.00</td>
+                    <td class="py-3 font-mono">22 units</td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono text-[10px] font-semibold">Approved &middot; Live</span></td>
+                    <td class="py-3 text-right"><button onclick="showToast('Editing product')" class="text-xs text-[#9A3412] hover:underline font-semibold">Edit</button></td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 font-medium text-stone-900">Publisher &amp; Affiliate Revenue OS — Notion + Figma</td>
+                    <td class="py-3 font-mono text-[11px]">Digital Download</td>
+                    <td class="py-3 font-bold font-mono">9.00</td>
+                    <td class="py-3 font-mono">Instant Access</td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono text-[10px] font-semibold">Approved &middot; Live</span></td>
+                    <td class="py-3 text-right"><button onclick="showToast('Editing product')" class="text-xs text-[#9A3412] hover:underline font-semibold">Edit</button></td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 font-medium text-stone-900">Warm Archival Studio LUTs &amp; Lighting Manual</td>
+                    <td class="py-3 font-mono text-[11px]">Digital Download</td>
+                    <td class="py-3 font-bold font-mono">4.00</td>
+                    <td class="py-3 font-mono">Instant Access</td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono text-[10px] font-semibold">Approved &middot; Live</span></td>
+                    <td class="py-3 text-right"><button onclick="showToast('Editing product')" class="text-xs text-[#9A3412] hover:underline font-semibold">Edit</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SUB-PANEL 4: ORDERS & TRANSACTIONS             -->
+        <!-- ============================================== -->
+        <div id="admin-panel-orders" class="hidden space-y-6">
+          <div class="bg-white border border-stone-200/90 rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-stone-100">
+              <div>
+                <h3 class="font-serif text-base font-semibold text-stone-900">Customer Orders &amp; Fulfillment Stream</h3>
+                <p class="text-xs text-stone-500">Track payments, manage courier dispatches, and trigger vaulted digital deliveries.</p>
+              </div>
+              <span class="text-xs font-mono text-stone-500">Fulfillment Queue: Active</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs text-stone-700">
+                <thead>
+                  <tr class="border-b border-stone-200 text-stone-500 font-mono text-[11px]">
+                    <th class="py-2.5 font-medium">Order Ref</th>
+                    <th class="py-2.5 font-medium">Buyer Contact</th>
+                    <th class="py-2.5 font-medium">Items Purchased</th>
+                    <th class="py-2.5 font-medium">Total</th>
+                    <th class="py-2.5 font-medium">Fulfillment Status</th>
+                    <th class="py-2.5 font-medium text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100 font-mono">
+                  <tr>
+                    <td class="py-3 font-bold text-stone-900">PKR-7F4A9C</td>
+                    <td class="py-3 text-stone-600">Alex M. &middot; alex@example.com</td>
+                    <td class="py-3 text-stone-800">Pickras Field Notes Vol. I (Qty: 1)</td>
+                    <td class="py-3 font-bold">8.00</td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-semibold uppercase">Processing</span></td>
+                    <td class="py-3 text-right"><button onclick="showToast('Order details opened')" class="text-xs text-[#9A3412] hover:underline font-semibold font-sans">Update</button></td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 font-bold text-stone-900">PKR-3E89B1</td>
+                    <td class="py-3 text-stone-600">Sarah K. &middot; sarah@studio.design</td>
+                    <td class="py-3 text-stone-800">Publisher OS Notion Kit (Instant)</td>
+                    <td class="py-3 font-bold">1.65</td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-semibold uppercase">Fulfilled</span></td>
+                    <td class="py-3 text-right"><button onclick="showToast('Download receipt re-sent')" class="text-xs text-[#9A3412] hover:underline font-semibold font-sans">Receipt</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SUB-PANEL 5: STORE PROMOTIONAL CAMPAIGNS       -->
+        <!-- ============================================== -->
+        <div id="admin-panel-promos" class="hidden space-y-6">
+          <div class="bg-white border border-stone-200/90 rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-stone-100">
+              <div>
+                <h3 class="font-serif text-base font-semibold text-stone-900">Marketing Campaigns &amp; Promo Codes</h3>
+                <p class="text-xs text-stone-500">Create percentage coupons, minimum order hurdles, and storefront banners.</p>
+              </div>
+              <button onclick="showToast('Campaign creator opened')" class="px-3.5 py-2 text-xs font-semibold text-white bg-[#9A3412] hover:bg-[#7C2D12] rounded-lg transition-colors cursor-pointer">
+                + New Campaign
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 border border-orange-200 bg-orange-50/50 rounded-xl space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="px-2 py-0.5 rounded bg-[#9A3412] text-white font-mono text-[10px] font-bold">PICKRAS15</span>
+                  <span class="text-xs font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">Active</span>
+                </div>
+                <h4 class="font-serif font-medium text-stone-900">Pickras Direct Launch Week — 15% Off</h4>
+                <p class="text-xs text-stone-600 leading-relaxed">15% discount on all direct physical editions and digital toolkits over 0.</p>
+                <div class="pt-2 text-[11px] font-mono text-stone-500 flex justify-between border-t border-orange-200/60">
+                  <span>Channel: Storefront Banner</span>
+                  <span>Min Order: 0.00</span>
+                </div>
+              </div>
+
+              <div class="p-4 border border-stone-200 bg-stone-50 rounded-xl space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="px-2 py-0.5 rounded bg-stone-800 text-white font-mono text-[10px] font-bold">BUNDLE20</span>
+                  <span class="text-xs font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">Active</span>
+                </div>
+                <h4 class="font-serif font-medium text-stone-900">Creator Desk Bundle — 20% Off</h4>
+                <p class="text-xs text-stone-600 leading-relaxed">Pair any physical desk object with a digital workflow kit over 20.</p>
+                <div class="pt-2 text-[11px] font-mono text-stone-500 flex justify-between border-t border-stone-200">
+                  <span>Channel: Flash Bundle</span>
+                  <span>Min Order: 20.00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SUB-PANEL 6: BLOG MODULE MANAGEMENT            -->
+        <!-- ============================================== -->
+        <div id="admin-panel-blog" class="hidden space-y-6">
+          <div class="bg-white border border-stone-200/90 rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-stone-100">
+              <div>
+                <h3 class="font-serif text-base font-semibold text-stone-900">Editorial Journal Articles &amp; Dispatches</h3>
+                <p class="text-xs text-stone-500">Compose long-form essays, embed video figures, and manage publication states.</p>
+              </div>
+              <button onclick="showToast('Article composer opened')" class="px-3.5 py-2 text-xs font-semibold text-white bg-[#9A3412] hover:bg-[#7C2D12] rounded-lg transition-colors cursor-pointer">
+                + Write Blog Post
+              </button>
+            </div>
+
+            <div class="space-y-3">
+              <div class="p-4 border border-stone-200 rounded-xl flex items-center justify-between hover:border-[#9A3412]/40 transition-colors">
+                <div>
+                  <div class="flex items-center gap-2 text-xs font-mono text-stone-500 mb-1">
+                    <span>Field Guides</span>
+                    <span>&bull;</span>
+                    <span>7 min read</span>
+                    <span>&bull;</span>
+                    <span class="text-emerald-700 font-semibold">Published</span>
+                  </div>
+                  <h4 class="font-serif text-sm font-semibold text-stone-900">The Independent Publisher’s Craft: Editorial Focus, Rhythm, and Archival Standards</h4>
+                </div>
+                <button onclick="showToast('Opening article editor')" class="px-3 py-1.5 text-xs font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 rounded-md transition-colors">Edit Post</button>
+              </div>
+
+              <div class="p-4 border border-stone-200 rounded-xl flex items-center justify-between hover:border-[#9A3412]/40 transition-colors">
+                <div>
+                  <div class="flex items-center gap-2 text-xs font-mono text-stone-500 mb-1">
+                    <span>Hardware &amp; Gear</span>
+                    <span>&bull;</span>
+                    <span>5 min read</span>
+                    <span>&bull;</span>
+                    <span class="text-emerald-700 font-semibold">Published</span>
+                  </div>
+                  <h4 class="font-serif text-sm font-semibold text-stone-900">Two Weeks Documenting Architecture &amp; Craft With Natural Window Light</h4>
+                </div>
+                <button onclick="showToast('Opening article editor')" class="px-3 py-1.5 text-xs font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 rounded-md transition-colors">Edit Post</button>
+              </div>
+
+              <div class="p-4 border border-stone-200 rounded-xl flex items-center justify-between hover:border-[#9A3412]/40 transition-colors">
+                <div>
+                  <div class="flex items-center gap-2 text-xs font-mono text-stone-500 mb-1">
+                    <span>Digital Systems</span>
+                    <span>&bull;</span>
+                    <span>6 min read</span>
+                    <span>&bull;</span>
+                    <span class="text-emerald-700 font-semibold">Published</span>
+                  </div>
+                  <h4 class="font-serif text-sm font-semibold text-stone-900">Structuring Technical Documentation &amp; Clear Creative Briefs for Distributed Teams</h4>
+                </div>
+                <button onclick="showToast('Opening article editor')" class="px-3 py-1.5 text-xs font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 rounded-md transition-colors">Edit Post</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SUB-PANEL 7: AFFILIATE PARTNER INVENTORY       -->
+        <!-- ============================================== -->
+        <div id="admin-panel-affiliates" class="hidden space-y-6">
+          <div class="bg-white border border-stone-200/90 rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-stone-100">
+              <div>
+                <h3 class="font-serif text-base font-semibold text-stone-900">Curated Product &amp; Service Affiliate Directory</h3>
+                <p class="text-xs text-stone-500">Amazon Associates, Digistore24, Upwork, and Fiverr tracking links.</p>
+              </div>
+              <button onclick="showToast('Add partner offer modal opened')" class="px-3.5 py-2 text-xs font-semibold text-white bg-[#9A3412] hover:bg-[#7C2D12] rounded-lg transition-colors cursor-pointer">
+                + Add Affiliate Offer
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs text-stone-700">
+                <thead>
+                  <tr class="border-b border-stone-200 text-stone-500 font-mono text-[11px]">
+                    <th class="py-2.5 font-medium">Partner Item</th>
+                    <th class="py-2.5 font-medium">Platform</th>
+                    <th class="py-2.5 font-medium">Type</th>
+                    <th class="py-2.5 font-medium">Commission Model</th>
+                    <th class="py-2.5 font-medium text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100">
+                  <tr>
+                    <td class="py-3 font-medium text-stone-900">Audeze MM-100 Planar Studio Headphones</td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded bg-amber-50 text-amber-900 font-mono text-[10px]">Amazon</span></td>
+                    <td class="py-3">Physical Gear</td>
+                    <td class="py-3 font-mono text-stone-500">4.5% Associates</td>
+                    <td class="py-3 text-right"><button onclick="showToast('Editing offer')" class="text-xs text-[#9A3412] hover:underline font-semibold">Edit</button></td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 font-medium text-stone-900">Modular Editorial &amp; Solopreneur Operations Suite</td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-900 font-mono text-[10px]">Digistore24</span></td>
+                    <td class="py-3">Digital Software</td>
+                    <td class="py-3 font-mono text-stone-500">50% Partner</td>
+                    <td class="py-3 text-right"><button onclick="showToast('Editing offer')" class="text-xs text-[#9A3412] hover:underline font-semibold">Edit</button></td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 font-medium text-stone-900">Top-Rated Plus Full-Stack Web Conversion Engineering</td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-900 font-mono text-[10px]">Upwork</span></td>
+                    <td class="py-3">Specialist Service</td>
+                    <td class="py-3 font-mono text-stone-500">Hourly Referral</td>
+                    <td class="py-3 text-right"><button onclick="showToast('Editing offer')" class="text-xs text-[#9A3412] hover:underline font-semibold">Edit</button></td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 font-medium text-stone-900">Fiverr Pro Editorial Brand &amp; Type Direction</td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-900 font-mono text-[10px]">Fiverr Pro</span></td>
+                    <td class="py-3">Creative Service</td>
+                    <td class="py-3 font-mono text-stone-500">Project CPA</td>
+                    <td class="py-3 text-right"><button onclick="showToast('Editing offer')" class="text-xs text-[#9A3412] hover:underline font-semibold">Edit</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SUB-PANEL 8: INQUIRIES & CONFIDENTIAL TICKETS  -->
+        <!-- ============================================== -->
+        <div id="admin-panel-inquiries" class="hidden space-y-6">
+          <div class="bg-white border border-stone-200/90 rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-stone-100">
+              <div>
+                <h3 class="font-serif text-base font-semibold text-stone-900">Confidential Inquiries &amp; Support Tickets</h3>
+                <p class="text-xs text-stone-500">Encrypted customer inquiries from the Contact Desk and private issue reports.</p>
+              </div>
+              <span class="text-xs font-mono text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded">1 New Inquiry</span>
+            </div>
+
+            <div class="space-y-3 text-xs">
+              <div class="p-4 border border-stone-200 rounded-xl space-y-1.5 bg-[#FDFBF7]">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-mono text-[10px] font-semibold">Order Support</span>
+                    <span class="font-semibold text-stone-900">Marcus Vance (m.vance@studio.co)</span>
+                  </div>
+                  <span class="text-[11px] font-mono text-stone-400">Today, 10:14 AM</span>
+                </div>
+                <p class="text-stone-600 leading-relaxed">"Hi Pickras desk, I purchased the Field Notes Monograph under order PKR-7F4A9C. Could you please confirm tracking dispatch? Thank you!"</p>
+                <div class="pt-2 flex items-center justify-between border-t border-stone-200/70">
+                  <span class="font-mono text-[10px] text-stone-400">Ticket Ref: TCK-881920</span>
+                  <button onclick="showToast('Reply composer opened')" class="text-xs text-[#9A3412] font-semibold hover:underline">Reply by Encrypted Email &rarr;</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SUB-PANEL 9: WEBSITE SETTINGS & HOSTING GUIDE  -->
+        <!-- ============================================== -->
+        <div id="admin-panel-settings" class="hidden space-y-6">
+          <div class="bg-white border border-stone-200/90 rounded-2xl p-6 sm:p-7 space-y-6">
+            <div>
+              <h3 class="font-serif text-lg font-medium text-stone-900">Global Site Configuration</h3>
+              <p class="text-xs text-stone-500 mt-0.5">Manage platform branding, shipping rules, and affiliate tracking IDs.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
+              <div class="space-y-1.5">
+                <label class="font-semibold text-stone-700">Platform Tagline</label>
+                <input type="text" value="Independent editorial blog, multi-creator store, and curated product &amp; service affiliate directories." class="w-full p-2.5 bg-[#FDFBF7] border border-stone-300 rounded-lg focus:outline-none focus:border-[#9A3412]" />
+              </div>
+              <div class="space-y-1.5">
+                <label class="font-semibold text-stone-700">Free Shipping Threshold (USD)</label>
+                <input type="text" value="5.00" class="w-full p-2.5 bg-[#FDFBF7] border border-stone-300 rounded-lg font-mono focus:outline-none focus:border-[#9A3412]" />
+              </div>
+              <div class="space-y-1.5">
+                <label class="font-semibold text-stone-700">Default Amazon Associates Tag</label>
+                <input type="text" placeholder="pickras-20" class="w-full p-2.5 bg-[#FDFBF7] border border-stone-300 rounded-lg font-mono focus:outline-none focus:border-[#9A3412]" />
+              </div>
+              <div class="space-y-1.5">
+                <label class="font-semibold text-stone-700">Default Digistore24 Affiliate ID</label>
+                <input type="text" placeholder="pickras_studio" class="w-full p-2.5 bg-[#FDFBF7] border border-stone-300 rounded-lg font-mono focus:outline-none focus:border-[#9A3412]" />
+              </div>
+            </div>
+
+            <!-- Pre-Flight Checklist Card -->
+            <div class="p-5 bg-[#F5F2EB] border border-stone-300/80 rounded-xl space-y-3">
+              <div class="font-serif font-medium text-stone-900 text-sm flex items-center gap-2">
+                <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span>Production Hosting &amp; Domain Pre-Flight Checklist</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-stone-600">
+                <div class="p-3 bg-white rounded-lg border border-stone-200/80">
+                  <strong class="text-stone-900 block mb-0.5">1. SPA 200 Rewrites</strong>
+                  Configured in <code class="font-mono text-[10px]">public/_redirects</code> and <code class="font-mono text-[10px]">netlify.toml</code>. Zero 404s on page refresh.
+                </div>
+                <div class="p-3 bg-white rounded-lg border border-stone-200/80">
+                  <strong class="text-stone-900 block mb-0.5">2. Security Rules</strong>
+                  Deployed in Cloud Firestore with zero-exposure SHA-256 tokens protecting owner credentials.
+                </div>
+                <div class="p-3 bg-white rounded-lg border border-stone-200/80">
+                  <strong class="text-stone-900 block mb-0.5">3. Authorized Domains</strong>
+                  Add your domain under Firebase Console &rarr; Authentication &rarr; Settings &rarr; Authorized Domains.
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <button onclick="showToast('Website configuration saved')" class="px-5 py-2.5 bg-[#9A3412] hover:bg-[#7C2D12] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer">
+                Save Website Settings
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ======================================================== -->
+  <!-- QUIET ARCHIVAL FOOTER (EXACT MATCH TO LIVE PLATFORM)     -->
+  <!-- ======================================================== -->
+  <footer class="border-t border-stone-200/90 bg-[#F5F2EB] mt-12">
+    <div class="max-w-[1200px] mx-auto px-5 sm:px-8 py-10 space-y-6">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="max-w-xl">
+          <span class="font-serif text-lg font-semibold text-stone-900">
+            Pickras
+          </span>
+          <p class="mt-1.5 text-xs text-stone-600 leading-relaxed">
+            Independent editorial blog, multi-creator store, and curated product &amp; service affiliate directories.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-6 text-xs text-stone-600">
+          <button type="button" onclick="switchTab('blog')" class="hover:text-stone-900 cursor-pointer whitespace-nowrap shrink-0">
+            Blog
+          </button>
+          <button type="button" onclick="switchTab('store')" class="hover:text-stone-900 cursor-pointer whitespace-nowrap shrink-0">
+            Store
+          </button>
+          <button type="button" onclick="switchTab('store')" class="hover:text-stone-900 cursor-pointer whitespace-nowrap shrink-0">
+            Seller Account
+          </button>
+          <button type="button" onclick="switchTab('products')" class="hover:text-stone-900 cursor-pointer whitespace-nowrap shrink-0">
+            Product Affiliate
+          </button>
+          <button type="button" onclick="switchTab('services')" class="hover:text-stone-900 cursor-pointer whitespace-nowrap shrink-0">
+            Service Affiliate
+          </button>
+          <button type="button" onclick="switchTab('admin')" class="font-medium text-stone-900 hover:text-[#9A3412] cursor-pointer whitespace-nowrap shrink-0">
+            Admin Studio
+          </button>
+          <button type="button" onclick="openAuthModal()" class="font-semibold text-[#9A3412] hover:text-stone-900 cursor-pointer whitespace-nowrap shrink-0">
+            Create Account / Sign In
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-5 border-t border-stone-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-stone-600">
+        <div class="flex flex-wrap items-center gap-5">
+          <button type="button" onclick="switchTab('about')" class="hover:text-stone-900 cursor-pointer whitespace-nowrap shrink-0">
+            About Us
+          </button>
+          <button type="button" onclick="switchTab('contact')" class="hover:text-stone-900 cursor-pointer whitespace-nowrap shrink-0">
+            Contact Us
+          </button>
+          <button type="button" onclick="switchTab('privacy')" class="hover:text-stone-900 cursor-pointer whitespace-nowrap shrink-0">
+            Privacy &amp; Data Policy
+          </button>
+          <button type="button" onclick="switchTab('contact', 'privacy_issue')" class="text-[#9A3412] hover:text-stone-900 font-medium cursor-pointer whitespace-nowrap shrink-0">
+            Report Private Issue
+          </button>
+        </div>
+
+        <span class="text-stone-400 whitespace-nowrap shrink-0">
+          &copy; 2026 Pickras &middot; Protected Vault &amp; Independent Publishing
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: ARTICLE READER                                    -->
+  <!-- ======================================================== -->
+  <div id="article-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white border border-stone-200 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden my-8">
+      <div class="p-6 border-b border-stone-200 flex items-start justify-between gap-4 bg-[#FDFBF7]">
+        <div>
+          <div id="modal-article-meta" class="text-xs font-mono text-stone-500 mb-1">Field Guides &bull; 7 min read</div>
+          <h2 id="modal-article-title" class="font-serif text-2xl sm:text-3xl font-medium text-stone-900 leading-snug">Article Title</h2>
+        </div>
+        <button onclick="closeArticleModal()" class="p-2 text-stone-400 hover:text-stone-700 hover:bg-stone-200/60 rounded-full transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div class="p-6 sm:p-8 overflow-y-auto space-y-6 text-stone-700 text-sm leading-relaxed" id="modal-article-content"></div>
+
+      <div class="p-4 border-t border-stone-200 bg-stone-50 flex items-center justify-between">
+        <span class="text-xs text-stone-500">Pickras Global Editorial Blog</span>
+        <button onclick="closeArticleModal()" class="px-4 py-2 bg-stone-900 text-white text-xs font-medium rounded-lg hover:bg-stone-800 transition-colors">Close Article</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: PRODUCT DETAIL MODAL                              -->
+  <!-- ======================================================== -->
+  <div id="product-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white border border-stone-200 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden my-8">
+      <div class="p-6 border-b border-stone-200 flex items-start justify-between gap-4 bg-[#FDFBF7]">
+        <div>
+          <span id="prod-modal-badge" class="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-[#9A3412] text-white font-semibold">Direct Edition</span>
+          <h2 id="prod-modal-title" class="font-serif text-2xl font-medium text-stone-900 mt-1">Product Title</h2>
+          <div class="mt-1 flex items-baseline gap-2">
+            <span id="prod-modal-price" class="text-xl font-bold text-stone-900">$0.00</span>
+            <span id="prod-modal-compare" class="text-xs text-stone-400 line-through"></span>
+          </div>
+        </div>
+        <button onclick="closeProductModal()" class="p-2 text-stone-400 hover:text-stone-700 hover:bg-stone-200/60 rounded-full transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-6">
+        <div class="aspect-[16/9] rounded-xl overflow-hidden bg-stone-100">
+          <img id="prod-modal-img" src="" alt="" class="w-full h-full object-cover" />
+        </div>
+        <p id="prod-modal-summary" class="text-stone-600 text-sm leading-relaxed"></p>
+        
+        <div class="space-y-2">
+          <h4 class="text-xs font-mono uppercase tracking-wider text-stone-500 font-semibold">Highlights &amp; Specifications</h4>
+          <ul id="prod-modal-highlights" class="space-y-1.5 text-xs text-stone-700 list-disc list-inside"></ul>
+        </div>
+
+        <div class="p-3 bg-stone-50 rounded-lg border border-stone-200/80 text-xs text-stone-600 flex items-center gap-2">
+          <svg class="w-4 h-4 text-emerald-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+          <span id="prod-modal-delivery">Ships directly from Pickras studio warehouse.</span>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-stone-200 bg-stone-50 flex items-center justify-between gap-3">
+        <button onclick="closeProductModal()" class="px-4 py-2 border border-stone-300 text-stone-700 text-xs font-medium rounded-lg hover:bg-stone-100 transition-colors">Continue Browsing</button>
+        <button id="prod-modal-add-btn" class="px-6 py-2.5 bg-[#9A3412] hover:bg-[#7C2D12] text-white text-xs font-semibold rounded-lg shadow-sm transition-colors cursor-pointer">
+          Add to Bag
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- SLIDING SHOPPING BAG DRAWER                              -->
+  <!-- ======================================================== -->
+  <div id="cart-drawer-overlay" onclick="toggleCartDrawer(false)" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs transition-opacity"></div>
+  <aside id="cart-drawer" class="fixed top-0 right-0 z-50 h-full w-full sm:w-96 bg-white shadow-2xl border-l border-stone-200 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-stone-200 flex items-center justify-between bg-[#FDFBF7]">
+      <div class="flex items-center gap-2">
+        <svg class="w-5 h-5 text-[#9A3412]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+        <h3 class="font-serif text-lg font-medium text-stone-900">Your Bag</h3>
+        <span id="cart-drawer-count" class="text-xs font-mono bg-stone-100 text-stone-700 px-2 py-0.5 rounded">0 items</span>
+      </div>
+      <button onclick="toggleCartDrawer(false)" class="p-1 text-stone-400 hover:text-stone-700 rounded-lg">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+    </div>
+
+    <!-- Free Shipping Progress -->
+    <div class="px-5 py-3 bg-[#F5F2EB] border-b border-stone-200 text-xs">
+      <div class="flex items-center justify-between text-stone-700 mb-1 font-mono text-[11px]">
+        <span id="shipping-progress-text">Add $95.00 for Free Tracked Shipping</span>
+        <span id="shipping-progress-pct">0%</span>
+      </div>
+      <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
+        <div id="shipping-progress-bar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Items List -->
+    <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-4">
+      <div id="cart-empty-state" class="py-12 text-center space-y-3">
+        <div class="w-12 h-12 mx-auto rounded-full bg-stone-100 text-stone-400 flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+        </div>
+        <p class="text-sm font-medium text-stone-700">Your bag is empty</p>
+        <p class="text-xs text-stone-500">Explore our studio editions or digital toolkits.</p>
+        <button onclick="toggleCartDrawer(false); switchTab('store');" class="mt-2 px-4 py-2 bg-stone-900 text-white text-xs font-semibold rounded-lg hover:bg-stone-800 transition-colors">
+          Browse Store
+        </button>
+      </div>
+    </div>
+
+    <!-- Financial Summary & Coupon -->
+    <div class="p-5 border-t border-stone-200 bg-stone-50 space-y-3">
+      <div class="flex gap-2">
+        <input type="text" id="cart-coupon-input" placeholder="Promo code (e.g. PICKRAS15)" class="flex-1 text-xs bg-white border border-stone-300 rounded-lg px-3 py-2 font-mono uppercase focus:outline-none focus:border-[#9A3412]" />
+        <button onclick="applyManualPromo()" class="px-3 py-2 bg-stone-800 hover:bg-stone-900 text-white text-xs font-semibold rounded-lg transition-colors">Apply</button>
+      </div>
+      <div id="applied-coupon-display" class="hidden text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg flex items-center justify-between">
+        <span>Coupon <strong id="applied-coupon-code" class="font-mono"></strong> (-<span id="applied-discount-pct">15</span>%)</span>
+        <button onclick="removePromo()" class="text-xs text-red-600 hover:underline">Remove</button>
+      </div>
+
+      <div class="space-y-1.5 text-xs text-stone-600 pt-2 border-t border-stone-200">
+        <div class="flex justify-between">
+          <span>Subtotal</span>
+          <span id="cart-subtotal" class="font-medium text-stone-900">$0.00</span>
+        </div>
+        <div class="flex justify-between" id="discount-row" style="display: none;">
+          <span class="text-emerald-700">Discount</span>
+          <span id="cart-discount" class="font-medium text-emerald-700">-$0.00</span>
+        </div>
+        <div class="flex justify-between">
+          <span>Shipping</span>
+          <span id="cart-shipping" class="font-medium text-stone-900">$8.00</span>
+        </div>
+        <div class="flex justify-between text-sm font-semibold text-stone-900 pt-2 border-t border-stone-200">
+          <span>Estimated Total</span>
+          <span id="cart-total">$0.00</span>
+        </div>
+      </div>
+
+      <button onclick="openCheckoutModal()" id="cart-checkout-btn" disabled class="w-full py-3 bg-[#9A3412] disabled:bg-stone-300 hover:bg-[#7C2D12] text-white text-xs font-semibold rounded-lg shadow-sm transition-colors cursor-pointer">
+        Proceed to Guest Checkout
+      </button>
+    </div>
+  </aside>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: GUEST CHECKOUT                                    -->
+  <!-- ======================================================== -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white border border-stone-200 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-8">
+      <div class="p-6 border-b border-stone-200 bg-[#FDFBF7] flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-mono uppercase tracking-wider text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded">Guest Checkout</span>
+          <h3 class="font-serif text-xl font-medium text-stone-900 mt-1">Complete Pickras Store Order</h3>
+        </div>
+        <button onclick="closeCheckoutModal()" class="p-1 text-stone-400 hover:text-stone-700 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <form id="checkout-form" onsubmit="handleCheckoutSubmit(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-stone-700 mb-1">Your Full Name</label>
+          <input type="text" id="buyer-name" required placeholder="Alex Mercer" class="w-full text-xs bg-[#FBF9F5] border border-stone-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#9A3412]" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stone-700 mb-1">Email Address (for download receipt)</label>
+          <input type="email" id="buyer-email" required placeholder="alex@example.com" class="w-full text-xs bg-[#FBF9F5] border border-stone-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#9A3412]" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stone-700 mb-1">Courier Shipping Address</label>
+          <input type="text" id="buyer-address" placeholder="742 Evergreen Terrace, Suite 4B" class="w-full text-xs bg-[#FBF9F5] border border-stone-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#9A3412]" />
+        </div>
+
+        <div class="p-3 bg-stone-50 border border-stone-200 rounded-lg text-xs space-y-1">
+          <div class="flex justify-between text-stone-600">
+            <span>Payable Total:</span>
+            <span id="checkout-payable-total" class="font-bold text-stone-900">$0.00</span>
+          </div>
+          <p class="text-[10px] text-stone-500">Direct studio fulfillment &middot; SSL encrypted &middot; 30-day guarantee</p>
+        </div>
+
+        <button type="submit" class="w-full py-3 bg-[#9A3412] hover:bg-[#7C2D12] text-white text-xs font-semibold rounded-lg shadow-sm transition-colors cursor-pointer">
+          Confirm Order &amp; Generate Access Ticket
+        </button>
+      </form>
+
+      <div id="order-confirmed-view" class="hidden p-6 text-center space-y-4">
+        <div class="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        </div>
+        <h4 class="font-serif text-xl font-medium text-stone-900">Order Confirmed!</h4>
+        <p class="text-xs text-stone-600">Thank you for supporting independent creator craftsmanship.</p>
+        <div class="p-4 bg-stone-50 rounded-xl border border-stone-200 text-left font-mono text-xs space-y-1 text-stone-800">
+          <div>Order Ref: <strong id="confirmed-order-id"></strong></div>
+          <div>Buyer: <span id="confirmed-buyer"></span></div>
+          <div>Status: <span class="text-emerald-700 font-bold">Fulfillment Queued</span></div>
+        </div>
+        <button onclick="closeCheckoutModal()" class="w-full py-2.5 bg-stone-900 text-white text-xs font-semibold rounded-lg hover:bg-stone-800 transition-colors">
+          Return to Storefront
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: SIGN IN / AUTH MODAL                              -->
+  <!-- ======================================================== -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white border border-stone-200 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden my-8">
+      <div class="p-6 border-b border-stone-200 bg-[#FDFBF7] flex items-center justify-between">
+        <div>
+          <span class="font-serif text-lg font-semibold text-stone-900">Pickras</span>
+          <p class="text-xs text-stone-500 mt-0.5">Welcome back to Pickras</p>
+        </div>
+        <button onclick="closeAuthModal()" class="p-1 text-stone-400 hover:text-stone-700 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 text-xs text-stone-600">
+        <p class="leading-relaxed">
+          <strong>Public Access Reminder:</strong> You do <em>not</em> need to sign in to browse articles, read dispatches, review affiliate recommendations, or purchase store editions via guest checkout.
+        </p>
+
+        <div class="space-y-3 pt-2">
+          <a href="/admin" class="flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-[#1C1917] hover:bg-[#9A3412] text-white font-semibold rounded-lg transition-colors text-center">
+            Website Owner / Creator Sign In &rarr;
+          </a>
+          <button onclick="closeAuthModal()" class="w-full py-2.5 px-4 border border-stone-300 hover:bg-stone-50 text-stone-700 font-medium rounded-lg transition-colors">
+            Continue Browsing Publicly
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- JAVASCRIPT CONTROLLER                                    -->
+  <!-- ======================================================== -->
+  <script>
+    // --- Seed Data from App platform ---
+    const POSTS = [
+      {
+        id: 'seed_post_lean_media_stack',
+        title: 'The Independent Publisher’s Craft: Editorial Focus, Rhythm, and Archival Standards',
+        category: 'Field Guides',
+        readTime: '7 min read',
+        date: 'October 24, 2026',
+        summary: 'How small editorial desks maintain rigorous testing, timeless typography, and weekly publishing discipline without newsroom bloat.',
+        imageUrl: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=800&q=80',
+        content: `Running a modern independent publication no longer requires a twenty-person masthead or an expensive downtown lease. Over the past eighteen months, we studied thirty-four independent journals to understand where editorial discipline produces lasting reader trust—and where complexity quietly erodes focus.
+
+### 01. Tactile Outlining Before Touching the Keyboard
+Long-form writing, technical tutorials, and structured essays benefit immensely from sketching arguments by hand before opening a browser tab. Mapping three core takeaways on paper sharpens narrative flow and eliminates filler paragraphs before drafting even begins.
+
+> "Write for the reader who has ten uninterrupted minutes and high standards; cut every sentence that merely clears its throat."
+
+### 02. Standardizing the Editorial Calendar Before Scaling Output
+Publishing frequency collapses when every article starts from an unstructured blank page. Establish a single source of truth for research briefs, fact-checking checklists, visual captions, and publication dates so every essay meets the same bar.
+
+### 03. Designing for Long-Term Readability
+Even the sharpest prose loses readers if pages shift during load or typography feels cramped. Generous line height, warm paper contrast, and clear section hierarchy keep attention where it belongs: on ideas worth revisiting months and years later.`
+      },
+      {
+        id: 'seed_post_field_kit_storage',
+        title: 'Two Weeks Documenting Architecture & Craft With Natural Window Light',
+        category: 'Hardware & Gear',
+        readTime: '5 min read',
+        date: 'October 19, 2026',
+        summary: 'Field lessons from photographing workshops, studios, and tactile materials on location without artificial lighting rigs.',
+        imageUrl: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80',
+        content: `Documentary photography on location often tempts travelers into packing heavy cases filled with stands and modifiers that never leave the hotel room. On a recent two-week assignment documenting independent craft studios, we worked exclusively with directional window light and a compact handheld setup.
+
+### Consistent End-of-Day Archiving Habits
+Labeling folders by date, location, and subject immediately after each session turns evening selects into a fifteen-minute ritual rather than a multi-week backlog when returning home.
+
+> "Reliability in field documentation is measured by the absence of friction when daylight is fading and deadlines are fixed."
+
+### Color Continuity Across Daylight Conditions
+Balancing white point manually around 5200K preserves warm morning shadows and cool overcast afternoons alike, allowing a twelve-photo essay to read as a single cohesive visual narrative.`
+      },
+      {
+        id: 'seed_post_delegating_creative_ops',
+        title: 'Structuring Technical Documentation & Clear Creative Briefs for Distributed Teams',
+        category: 'Digital Systems',
+        readTime: '6 min read',
+        date: 'October 12, 2026',
+        summary: 'A practical framework for writing concise one-page specifications, defining acceptance criteria, and keeping async collaboration calm.',
+        imageUrl: 'https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?auto=format&fit=crop&w=800&q=80',
+        content: `Every growing studio or publication eventually hits the same inflection point: ideas multiply faster than ad-hoc messages can track, and unrecorded decisions begin crowding out deep creative mornings.
+
+### Document Repeatable Workflows Once
+Whenever a task repeats more than three times—whether preparing diagrams, verifying citations, or formatting code samples—capture the exact steps in a living checklist that anyone on the team can follow without guesswork.
+
+### Write One-Page Specifications With Explicit Non-Goals
+Great collaborators do their sharpest work when scope boundaries are unmistakable. State the core objective in two sentences, list concrete deliverables, attach two visual references, and explicitly note what is out of scope before work begins.`
+      }
+    ];
+
+    const STORE_PRODUCTS = [
+      {
+        id: 'seed_prod_monograph',
+        title: 'Pickras Field Notes Vol. I — Linen Monograph & Brass Pen',
+        subtitle: 'Smyth-sewn oatmeal linen journal paired with precision-turned solid C360 brass fountain pen.',
+        kind: 'physical',
+        category: 'Print & Desk Editions',
+        priceCents: 6800,
+        compareAtCents: 8400,
+        stockCount: 38,
+        badge: 'First Pressing',
+        imageUrl: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=800&q=80',
+        summary: 'Designed in-house by Pickras. 192 numbered dot-grid pages on 120gsm Japanese acid-free fountain-pen friendly stock alongside a balanced raw brass pocket instrument.',
+        highlights: [
+          'Smyth-sewn lay-flat binding wrapped in Belgian oatmeal bookcloth',
+          '120gsm archival paper with zero fountain-pen bleed',
+          'Solid machined brass pen with German Schmidt fine nib',
+          'Numbered first-edition belly band with woven ribbon marker'
+        ],
+        delivery: 'Ships directly from Pickras within 48 hours via tracked insured courier',
+        contactChannel: 'whatsapp',
+        contactWhatsApp: '+15551234567'
+      },
+      {
+        id: 'seed_prod_desk_valet',
+        title: 'Pickras Modular Desk Valet — Anodized Aluminum & Walnut',
+        subtitle: 'CNC-milled everyday carry tray and vertical walnut device dock engineered for calm workspaces.',
+        kind: 'physical',
+        category: 'Studio Hardware',
+        priceCents: 11800,
+        compareAtCents: 14500,
+        stockCount: 22,
+        badge: 'Direct Exclusive',
+        imageUrl: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80',
+        summary: 'Milled from solid 6061-T6 aluminum and hand-oiled American black walnut. Organizes cards, lenses, pens, watch, and phone with concealed cable routing.',
+        highlights: [
+          'CNC-machined aluminum tray with anti-scratch floor',
+          'Kiln-dried American walnut upright stand with USB-C channel',
+          'Cork-lined base pads protect delicate desktop surfaces',
+          'Backed by Pickras lifetime structural studio warranty'
+        ],
+        delivery: 'Ships directly in plastic-free molded pulp packaging within 2 business days',
+        contactChannel: 'telegram',
+        contactTelegram: 'pickras_studio'
+      },
+      {
+        id: 'seed_prod_publisher_kit',
+        title: 'Pickras Publisher & Affiliate Revenue OS — Notion + Figma Kit',
+        subtitle: 'Our exact internal editorial calendar, direct product launch playbook, and sponsor ledger.',
+        kind: 'digital',
+        category: 'Digital Toolkits',
+        priceCents: 4900,
+        compareAtCents: 6900,
+        stockCount: 999,
+        badge: 'Instant Access',
+        imageUrl: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=800&q=80',
+        summary: 'Sold directly by Pickras with zero middleman fees. Duplicate our complete editorial pipeline, launch checklist, UTM generator, and Figma graphic templates in under ten minutes.',
+        highlights: [
+          'One-click Notion workspace template with P&L views',
+          '28 customizable Figma social card and media kit frames',
+          '90-day direct product launch blueprint (PDF + Markdown)',
+          'Lifetime v2 updates included in your purchase history'
+        ],
+        delivery: 'Instant digital download & workspace access unlocked immediately',
+        contactChannel: 'email',
+        contactEmail: 'desk@pickras.internal'
+      },
+      {
+        id: 'seed_prod_lut_monograph',
+        title: 'Warm Archival Studio LUTs & Tabletop Lighting Field Manual',
+        subtitle: 'Twelve color-accurate 3D LUTs (.cube) and 64-page lighting diagram guide for product photography.',
+        kind: 'digital',
+        category: 'Photography Assets',
+        priceCents: 3400,
+        compareAtCents: 0,
+        stockCount: 999,
+        badge: 'Creator Favorite',
+        imageUrl: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80',
+        summary: 'Crafted for hardware reviewers and makers photographing physical goods by window light. Compatible with DaVinci Resolve, Premiere Pro, Final Cut, and Lightroom.',
+        highlights: [
+          '12 calibrated .cube LUTs preserving natural brass and paper tones',
+          'Lightroom & Capture One still photography presets',
+          '64-page illustrated PDF manual with 18 single-window tabletop setups'
+        ],
+        delivery: 'Instant ZIP bundle + PDF field manual delivered immediately after checkout'
+      }
+    ];
+
+    const PRODUCT_AFFILIATES = [
+      {
+        title: 'Audeze MM-100 Open-Back Reference Planar Headphones',
+        kind: 'physical',
+        platform: 'Amazon',
+        category: 'Studio Audio',
+        price: '$399.00',
+        commissionNote: '4.5% Amazon Associates',
+        url: 'https://www.amazon.com/s?k=open+back+planar+magnetic+studio+headphones+dac',
+        imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
+        summary: 'Planar magnetic transient accuracy paired with a zero-noise aluminum balanced DAC. Built for eight-hour editing and deep-focus sessions.'
+      },
+      {
+        title: 'Modular Editorial & Solopreneur Operations Suite',
+        kind: 'digital',
+        platform: 'Digistore24',
+        category: 'Digital Workflows',
+        price: '$79.00',
+        commissionNote: '50% Digistore24 Partner',
+        url: 'https://www.digistore24.com/',
+        imageUrl: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=800&q=80',
+        summary: 'Complete digital publishing calendar, sponsor CRM, and affiliate revenue ledger engineered for independent writers and boutique media operators.'
+      },
+      {
+        title: 'SanDisk Extreme PRO 2TB Rugged Field NVMe SSD',
+        kind: 'physical',
+        platform: 'Amazon',
+        category: 'Field Hardware',
+        price: '$189.00',
+        commissionNote: '4.0% Amazon Associates',
+        url: 'https://www.amazon.com/s?k=sandisk+extreme+pro+2tb+portable+ssd',
+        imageUrl: 'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=800&q=80',
+        summary: 'Sustained 2000MB/s throughput in a forged aluminum heatsink chassis. Essential off-site backup for RAW stills and 4K ProRes dispatches.'
+      }
+    ];
+
+    const SERVICE_AFFILIATES = [
+      {
+        title: 'Top-Rated Plus Full-Stack Web & Conversion Engineering',
+        platform: 'Upwork',
+        tier: 'Top-Rated Plus',
+        category: 'Engineering Services',
+        price: 'From $85 / hr',
+        url: 'https://www.upwork.com/hire/full-stack-developers/',
+        imageUrl: 'https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?auto=format&fit=crop&w=800&q=80',
+        summary: 'Vetted independent full-stack engineers specializing in sub-second Core Web Vitals, custom publishing stacks, and high-converting storefront architecture.',
+        highlights: ['100% Job Success score', 'Technical SEO schema & Lighthouse optimization', 'Flexible retainers or scoped sprints']
+      },
+      {
+        title: 'Fiverr Pro Editorial Identity, Packaging & Custom Type Direction',
+        platform: 'Fiverr',
+        tier: 'Fiverr Pro Studio',
+        category: 'Design & Identity',
+        price: 'From $240 / project',
+        url: 'https://www.fiverr.com/categories/graphics-design/brand-style-guides',
+        imageUrl: 'https://images.unsplash.com/photo-1509343256512-d77a5cb3791b?auto=format&fit=crop&w=800&q=80',
+        summary: 'Hand-vetted identity studios delivering complete typographic systems, vector wordmarks, and packaging direction with structured 7-day turnaround.',
+        highlights: ['Complete brand book & print color specs', 'Vector source files & commercial license', 'Structured two-round revision workflow']
+      }
+    ];
+
+    // --- State ---
+    let activeSection = 'blog';
+    let blogCategory = 'All';
+    let blogSearch = '';
+    let storeKind = 'all';
+    let storeCategory = 'All';
+    let storeSearch = '';
+    let productAffKind = 'all';
+    let productAffPlatform = 'All';
+    let productAffSearch = '';
+    let serviceAffPlatform = 'All';
+    let serviceAffSearch = '';
+    let cart = [];
+    let appliedPromo = null;
+
+    function formatMoney(cents) {
+      return '$' + (cents / 100).toFixed(2);
+    }
+
+    // --- Tab Switcher ---
+    function switchTab(sectionId, targetCategory) {
+      activeSection = sectionId;
+      const views = ['blog', 'store', 'products', 'services', 'about', 'contact', 'privacy', 'admin'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== sectionId);
+
+        // Header desktop nav
+        const btn = document.getElementById(`nav-btn-${v}`);
+        if (btn) {
+          if (v === sectionId) {
+            btn.className = 'py-1 border-b-2 border-[#9A3412] text-stone-900 transition-colors cursor-pointer whitespace-nowrap shrink-0';
+          } else {
+            btn.className = 'py-1 border-b-2 border-transparent hover:text-stone-900 transition-colors cursor-pointer whitespace-nowrap shrink-0';
+          }
+        }
+
+        // Mobile row
+        const mobBtn = document.getElementById(`mob-nav-${v}`);
+        if (mobBtn) {
+          if (v === sectionId) {
+            mobBtn.className = 'whitespace-nowrap shrink-0 text-[#9A3412] font-semibold';
+          } else {
+            mobBtn.className = 'whitespace-nowrap shrink-0 hover:text-stone-900';
+          }
+        }
+      });
+
+      // Show/hide shopping bag button in header
+      const bagBtn = document.getElementById('header-bag-btn');
+      if (bagBtn) {
+        if (sectionId === 'store' || cart.length > 0) {
+          bagBtn.classList.remove('hidden');
+        } else {
+          bagBtn.classList.add('hidden');
+        }
+      }
+
+      if (targetCategory && sectionId === 'contact') {
+        const catSelect = document.getElementById('contact-category');
+        if (catSelect) catSelect.value = targetCategory;
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toast-message');
+      text.textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+
+    // --- Render Blog Articles ---
+    function renderBlogArticles() {
+      const container = document.getElementById('blog-articles-container');
+      const q = blogSearch.trim().toLowerCase();
+      const filtered = POSTS.filter(p => {
+        if (blogCategory !== 'All' && p.category !== blogCategory) return false;
+        if (!q) return true;
+        return p.title.toLowerCase().includes(q) || p.summary.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+      });
+
+      if (filtered.length === 0) {
+        // Matches exact live platform empty state from screenshot!
+        container.innerHTML = `
+          <div class="p-12 sm:p-16 bg-white border border-stone-200/90 rounded-2xl text-center space-y-4">
+            <div class="w-10 h-10 mx-auto text-[#9A3412] flex items-center justify-center">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+            </div>
+            <h3 class="font-serif text-xl font-medium text-stone-900">No published blog articles match your selection</h3>
+            <p class="text-xs sm:text-sm text-stone-500 max-w-md mx-auto">Published essays, field guides, and dispatches appear here automatically for all public visitors as soon as they go live.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          ${filtered.map(p => `
+            <article onclick="openArticleModal('${p.id}')" class="group bg-white border border-stone-200/90 rounded-2xl overflow-hidden hover:border-[#9A3412]/50 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between">
+              <div>
+                <div class="aspect-[16/10] overflow-hidden bg-stone-100">
+                  <img src="${p.imageUrl}" alt="${p.title}" class="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500" />
+                </div>
+                <div class="p-6">
+                  <div class="flex items-center gap-2 text-xs font-mono text-stone-500 mb-2">
+                    <span>${p.category}</span>
+                    <span>&bull;</span>
+                    <span>${p.readTime}</span>
+                  </div>
+                  <h3 class="font-serif text-lg font-medium text-stone-900 group-hover:text-[#9A3412] transition-colors leading-snug">
+                    ${p.title}
+                  </h3>
+                  <p class="mt-2 text-stone-600 text-xs leading-relaxed line-clamp-3">
+                    ${p.summary}
+                  </p>
+                </div>
+              </div>
+              <div class="p-6 pt-0 border-t border-stone-100 mt-2 flex items-center justify-between text-xs text-stone-500">
+                <span>${p.date}</span>
+                <span class="text-[#9A3412] font-semibold group-hover:translate-x-0.5 transition-transform">Read Dispatch &rarr;</span>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function handleBlogCategoryChange(cat) {
+      blogCategory = cat;
+      renderBlogArticles();
+    }
+
+    function handleBlogSearch(val) {
+      blogSearch = val;
+      renderBlogArticles();
+    }
+
+    function openArticleModal(id) {
+      const post = POSTS.find(p => p.id === id);
+      if (!post) return;
+      document.getElementById('modal-article-meta').textContent = `${post.category} • ${post.readTime} • ${post.date}`;
+      document.getElementById('modal-article-title').textContent = post.title;
+      
+      const formatted = post.content.split('\n\n').map(block => {
+        if (block.startsWith('### ')) {
+          return `<h3 class="font-serif text-lg font-medium text-stone-900 mt-4">${block.replace('### ', '')}</h3>`;
+        }
+        if (block.startsWith('> ')) {
+          return `<blockquote class="p-4 bg-orange-50 border-l-4 border-[#9A3412] text-stone-800 italic rounded-r-lg my-3 font-serif">${block.replace('> ', '')}</blockquote>`;
+        }
+        return `<p class="leading-relaxed">${block}</p>`;
+      }).join('');
+
+      document.getElementById('modal-article-content').innerHTML = `
+        <div class="aspect-[16/9] rounded-xl overflow-hidden mb-6">
+          <img src="${post.imageUrl}" alt="${post.title}" class="w-full h-full object-cover" />
+        </div>
+        ${formatted}
+        <div class="mt-8 pt-6 border-t border-stone-200 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span class="font-medium text-stone-600">Share this dispatch:</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="navigator.clipboard.writeText(window.location.href); alert('Link copied to clipboard!');" class="px-2.5 py-1.5 bg-stone-100 hover:bg-stone-200 rounded text-stone-800 font-medium cursor-pointer">Copy Link</button>
+              <a href="https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(post.title)}" target="_blank" class="px-2.5 py-1.5 bg-sky-50 text-sky-700 hover:bg-sky-100 rounded font-medium">Telegram</a>
+              <a href="https://wa.me/?text=${encodeURIComponent(post.title + ' — ' + window.location.href)}" target="_blank" class="px-2.5 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded font-medium">WhatsApp</a>
+              <a href="https://twitter.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(window.location.href)}" target="_blank" class="px-2.5 py-1.5 bg-stone-100 text-stone-700 hover:bg-stone-200 rounded font-medium">X</a>
+              <a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}" target="_blank" class="px-2.5 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded font-medium">LinkedIn</a>
+            </div>
+          </div>
+
+          <div class="p-6 bg-[#FBF9F5] border border-stone-200 rounded-xl space-y-2">
+            <h4 class="font-serif text-base font-medium text-stone-900">Subscribe to Pickras Dispatches</h4>
+            <p class="text-xs text-stone-600">Receive future essays and dispatches directly in your inbox.</p>
+            <form onsubmit="event.preventDefault(); document.getElementById('integrated-sub-msg').classList.remove('hidden');" class="flex gap-2 pt-1">
+              <input type="email" required placeholder="Enter your email address..." class="flex-1 px-3 py-2 text-xs bg-white border border-stone-300 rounded-lg text-stone-900" />
+              <button type="submit" class="px-4 py-2 bg-[#1C1917] hover:bg-[#9A3412] text-white text-xs font-semibold rounded-lg cursor-pointer">Subscribe</button>
+            </form>
+            <div id="integrated-sub-msg" class="text-xs text-emerald-700 font-medium hidden">Thank you for subscribing to Pickras dispatches!</div>
+          </div>
+
+          <div class="text-xs text-stone-500 pt-2 border-t border-stone-200">
+            <p class="font-mono text-[#9A3412] uppercase tracking-wider text-[10px] font-semibold mb-1">Editorial Disclosure</p>
+            <p>Pickras is an independent, reader-supported publication. Evaluations are conducted autonomously by the Pickras Editorial Desk.</p>
+          </div>
+        </div>
+      `;
+      document.getElementById('article-modal').classList.remove('hidden');
+    }
+
+    function closeArticleModal() {
+      document.getElementById('article-modal').classList.add('hidden');
+    }
+
+    // --- Product Contact Helper ---
+    function getProductContactUrl(prod) {
+      if (!prod.contactChannel || prod.contactChannel === 'cart') return null;
+      const price = (prod.priceCents / 100).toFixed(2);
+      if (prod.contactChannel === 'telegram' && prod.contactTelegram) {
+        const username = prod.contactTelegram.replace(/^@/, '').replace(/^https?:\/\/t\.me\//, '');
+        const text = encodeURIComponent(`Hello! I want to buy "${prod.title}" ($${price}) on Pickras.`);
+        return { url: `https://t.me/${username}?text=${text}`, label: 'Buy via Telegram', type: 'telegram', address: prod.contactTelegram };
+      }
+      if (prod.contactChannel === 'whatsapp' && prod.contactWhatsApp) {
+        const phone = prod.contactWhatsApp.replace(/[^0-9]/g, '');
+        const text = encodeURIComponent(`Hello! I want to buy "${prod.title}" ($${price}) on Pickras.`);
+        return { url: `https://wa.me/${phone}?text=${text}`, label: 'Buy via WhatsApp', type: 'whatsapp', address: prod.contactWhatsApp };
+      }
+      if (prod.contactChannel === 'email' && prod.contactEmail) {
+        const subject = encodeURIComponent(`Purchase Inquiry: ${prod.title}`);
+        const body = encodeURIComponent(`Hello,\n\nI want to buy "${prod.title}" ($${price}) listed on Pickras.\n\nPlease reply with ordering details.`);
+        return { url: `mailto:${prod.contactEmail}?subject=${subject}&body=${body}`, label: 'Contact Seller to Buy', type: 'email', address: prod.contactEmail };
+      }
+      return null;
+    }
+
+    // --- Render Store Goods ---
+    function renderStoreGoods() {
+      const container = document.getElementById('store-goods-grid');
+      const sortVal = document.getElementById('store-sort-select').value;
+      const q = storeSearch.trim().toLowerCase();
+
+      let list = STORE_PRODUCTS.filter(p => {
+        if (storeKind !== 'all' && p.kind !== storeKind) return false;
+        if (storeCategory !== 'All' && p.category !== storeCategory) return false;
+        if (!q) return true;
+        return p.title.toLowerCase().includes(q) || p.summary.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+      });
+
+      if (sortVal === 'price-asc') list.sort((a,b) => a.priceCents - b.priceCents);
+      if (sortVal === 'price-desc') list.sort((a,b) => b.priceCents - a.priceCents);
+      if (sortVal === 'name') list.sort((a,b) => a.title.localeCompare(b.title));
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full p-12 bg-white border border-stone-200 rounded-2xl text-center space-y-3">
+            <p class="text-sm font-medium text-stone-800">No products match your current filters</p>
+            <p class="text-xs text-stone-500">Try selecting "All Store Goods" or clearing your search query.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(prod => {
+        const contact = getProductContactUrl(prod);
+        const actionBtn = contact
+          ? `<a href="${contact.url}" target="_blank" rel="noopener noreferrer" class="w-full py-2 px-3 ${contact.type === 'whatsapp' ? 'bg-emerald-600 hover:bg-emerald-700' : contact.type === 'telegram' ? 'bg-sky-600 hover:bg-sky-700' : 'bg-[#9A3412] hover:bg-[#7C2D12]'} text-white text-xs font-semibold rounded-lg shadow-sm transition-colors cursor-pointer text-center flex items-center justify-center">${contact.label}</a>`
+          : `<button onclick="addToCart('${prod.id}')" class="w-full py-2 px-3 bg-[#9A3412] hover:bg-[#7C2D12] text-white text-xs font-semibold rounded-lg shadow-sm transition-colors cursor-pointer text-center">Add to Bag</button>`;
+
+        return `
+        <div class="group bg-white border border-stone-200/90 rounded-2xl overflow-hidden hover:border-[#9A3412]/50 hover:shadow-lg transition-all flex flex-col justify-between">
+          <div>
+            <div class="relative aspect-square overflow-hidden bg-stone-100 cursor-pointer" onclick="openProductModal('${prod.id}')">
+              <img src="${prod.imageUrl}" alt="${prod.title}" class="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500" />
+              <div class="absolute top-3 left-3 bg-[#9A3412] text-white text-[10px] font-mono uppercase font-semibold px-2 py-0.5 rounded shadow-sm">
+                ${prod.badge}
+              </div>
+              <div class="absolute top-3 right-3 bg-stone-900/80 backdrop-blur-xs text-white text-[10px] font-mono px-2 py-0.5 rounded">
+                ${prod.kind === 'digital' ? 'Digital Download' : 'Physical'}
+              </div>
+            </div>
+            
+            <div class="p-5">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-stone-500">${prod.category}</span>
+              <h3 onclick="openProductModal('${prod.id}')" class="font-serif text-base font-medium text-stone-900 mt-1 group-hover:text-[#9A3412] transition-colors leading-snug cursor-pointer line-clamp-2">
+                ${prod.title}
+              </h3>
+              <p class="mt-2 text-stone-600 text-xs line-clamp-2 leading-relaxed">
+                ${prod.subtitle}
+              </p>
+            </div>
+          </div>
+
+          <div class="p-5 pt-0 border-t border-stone-100 mt-2">
+            <div class="flex items-baseline justify-between py-3">
+              <div>
+                <span class="text-lg font-bold text-stone-900">${formatMoney(prod.priceCents)}</span>
+                ${prod.compareAtCents > prod.priceCents ? `<span class="ml-2 text-xs text-stone-400 line-through">${formatMoney(prod.compareAtCents)}</span>` : ''}
+              </div>
+              <span class="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-medium">In Stock (${prod.stockCount})</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="openProductModal('${prod.id}')" class="w-full py-2 px-3 border border-stone-300 hover:bg-stone-50 text-stone-700 text-xs font-medium rounded-lg transition-colors cursor-pointer text-center">
+                Details
+              </button>
+              ${actionBtn}
+            </div>
+          </div>
+        </div>
+      `;
+      }).join('');
+    }
+
+    function filterStoreKind(kind) {
+      storeKind = kind;
+      ['all', 'physical', 'digital'].forEach(k => {
+        const btn = document.getElementById(`store-kind-${k}`);
+        if (k === kind) {
+          btn.className = 'px-3 py-1.5 text-xs font-medium rounded-md bg-white text-stone-900 shadow-xs transition-colors cursor-pointer whitespace-nowrap';
+        } else {
+          btn.className = 'px-3 py-1.5 text-xs font-medium rounded-md text-stone-600 hover:text-stone-900 transition-colors cursor-pointer whitespace-nowrap';
+        }
+      });
+      renderStoreGoods();
+    }
+
+    function handleStoreCatChange(cat) {
+      storeCategory = cat;
+      renderStoreGoods();
+    }
+
+    function handleStoreSearch(val) {
+      storeSearch = val;
+      renderStoreGoods();
+    }
+
+    function openProductModal(id) {
+      const prod = STORE_PRODUCTS.find(p => p.id === id);
+      if (!prod) return;
+      document.getElementById('prod-modal-badge').textContent = prod.badge;
+      document.getElementById('prod-modal-title').textContent = prod.title;
+      document.getElementById('prod-modal-price').textContent = formatMoney(prod.priceCents);
+      document.getElementById('prod-modal-compare').textContent = prod.compareAtCents ? formatMoney(prod.compareAtCents) : '';
+      document.getElementById('prod-modal-img').src = prod.imageUrl;
+      document.getElementById('prod-modal-summary').textContent = prod.summary;
+      document.getElementById('prod-modal-delivery').textContent = prod.delivery;
+      
+      const hlContainer = document.getElementById('prod-modal-highlights');
+      hlContainer.innerHTML = prod.highlights.map(h => `<li>${h}</li>`).join('');
+
+      const contact = getProductContactUrl(prod);
+      const addBtn = document.getElementById('prod-modal-add-btn');
+      if (contact) {
+        addBtn.textContent = `${contact.label} (${contact.address})`;
+        addBtn.className = `w-full py-3 px-5 ${contact.type === 'whatsapp' ? 'bg-emerald-600 hover:bg-emerald-700' : contact.type === 'telegram' ? 'bg-sky-600 hover:bg-sky-700' : 'bg-[#9A3412] hover:bg-[#7C2D12]'} text-white text-xs font-semibold rounded-lg shadow-sm transition-colors cursor-pointer text-center flex items-center justify-center gap-2`;
+        addBtn.onclick = () => {
+          if (contact.type === 'email') {
+            window.location.href = contact.url;
+          } else {
+            window.open(contact.url, '_blank', 'noopener,noreferrer');
+          }
+        };
+      } else {
+        addBtn.textContent = 'Add to Bag';
+        addBtn.className = 'w-full py-3 px-5 bg-[#9A3412] hover:bg-[#7C2D12] text-white text-xs font-semibold rounded-lg shadow-sm transition-colors cursor-pointer text-center';
+        addBtn.onclick = () => {
+          addToCart(prod.id);
+          closeProductModal();
+        };
+      }
+
+      document.getElementById('product-modal').classList.remove('hidden');
+    }
+
+    function closeProductModal() {
+      document.getElementById('product-modal').classList.add('hidden');
+    }
+
+    // --- Render Product Affiliates ---
+    function renderProductAffiliates() {
+      const container = document.getElementById('product-aff-grid');
+      const q = productAffSearch.trim().toLowerCase();
+
+      const filtered = PRODUCT_AFFILIATES.filter(item => {
+        if (productAffKind !== 'all' && item.kind !== productAffKind) return false;
+        if (productAffPlatform !== 'All' && item.platform !== productAffPlatform) return false;
+        if (!q) return true;
+        return item.title.toLowerCase().includes(q) || item.summary.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full p-12 bg-white border border-stone-200 rounded-2xl text-center space-y-3">
+            <p class="text-sm font-medium text-stone-800">No product affiliate recommendations match your criteria</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => `
+        <div class="bg-white border border-stone-200/90 rounded-2xl overflow-hidden hover:border-[#9A3412]/50 hover:shadow-md transition-all flex flex-col justify-between">
+          <div>
+            <div class="aspect-[16/10] overflow-hidden bg-stone-100 relative">
+              <img src="${item.imageUrl}" alt="${item.title}" class="w-full h-full object-cover" />
+              <div class="absolute top-3 left-3 bg-stone-900 text-white text-[10px] font-mono px-2 py-0.5 rounded">
+                ${item.platform}
+              </div>
+              <div class="absolute top-3 right-3 bg-amber-500 text-stone-900 text-[10px] font-bold px-2 py-0.5 rounded">
+                ${item.price}
+              </div>
+            </div>
+            <div class="p-5">
+              <span class="text-[10px] font-mono uppercase text-stone-500">${item.category}</span>
+              <h3 class="font-serif text-base font-medium text-stone-900 mt-1 leading-snug">${item.title}</h3>
+              <p class="mt-2 text-stone-600 text-xs leading-relaxed">${item.summary}</p>
+            </div>
+          </div>
+          <div class="p-5 pt-0 border-t border-stone-100 mt-2">
+            <div class="flex items-center justify-between py-3 text-[11px] text-stone-500 font-mono">
+              <span>Partner: ${item.platform}</span>
+              <span>${item.commissionNote}</span>
+            </div>
+            <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="block w-full py-2.5 px-4 bg-stone-900 hover:bg-[#9A3412] text-white text-xs font-semibold rounded-lg text-center transition-colors">
+              View on ${item.platform} &rarr;
+            </a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterProductAffKind(kind) {
+      productAffKind = kind;
+      ['all', 'physical', 'digital'].forEach(k => {
+        const btn = document.getElementById(`prod-aff-kind-${k}`);
+        if (k === kind) {
+          btn.className = 'px-3 py-1.5 text-xs font-medium rounded-md bg-white text-stone-900 shadow-xs cursor-pointer whitespace-nowrap';
+        } else {
+          btn.className = 'px-3 py-1.5 text-xs font-medium rounded-md text-stone-600 hover:text-stone-900 cursor-pointer whitespace-nowrap';
+        }
+      });
+      renderProductAffiliates();
+    }
+
+    function handleProductAffPlatformChange(val) {
+      productAffPlatform = val;
+      renderProductAffiliates();
+    }
+
+    function handleProductAffSearch(val) {
+      productAffSearch = val;
+      renderProductAffiliates();
+    }
+
+    // --- Render Service Affiliates ---
+    function renderServiceAffiliates() {
+      const container = document.getElementById('service-aff-grid');
+      const q = serviceAffSearch.trim().toLowerCase();
+
+      const filtered = SERVICE_AFFILIATES.filter(item => {
+        if (serviceAffPlatform !== 'All' && item.platform !== serviceAffPlatform) return false;
+        if (!q) return true;
+        return item.title.toLowerCase().includes(q) || item.summary.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full p-12 bg-white border border-stone-200 rounded-2xl text-center space-y-3">
+            <p class="text-sm font-medium text-stone-800">No service specialists match your search</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => `
+        <div class="bg-white border border-stone-200/90 rounded-2xl p-6 hover:border-[#9A3412]/50 hover:shadow-md transition-all flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-emerald-100 text-emerald-800">${item.tier}</span>
+              <span class="text-sm font-bold text-stone-900 font-mono">${item.price}</span>
+            </div>
+            <h3 class="font-serif text-xl font-medium text-stone-900 leading-snug">${item.title}</h3>
+            <p class="text-stone-600 text-xs leading-relaxed">${item.summary}</p>
+            <ul class="space-y-1 text-xs text-stone-700 list-disc list-inside">
+              ${item.highlights.map(h => `<li>${h}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="pt-4 border-t border-stone-100 flex items-center justify-between gap-4">
+            <span class="text-[11px] text-stone-500 font-mono">Platform: ${item.platform} Referral</span>
+            <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 bg-stone-900 hover:bg-[#9A3412] text-white text-xs font-semibold rounded-lg transition-colors whitespace-nowrap">
+              Commission on ${item.platform} &rarr;
+            </a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleServiceAffPlatformChange(val) {
+      serviceAffPlatform = val;
+      renderServiceAffiliates();
+    }
+
+    function handleServiceAffSearch(val) {
+      serviceAffSearch = val;
+      renderServiceAffiliates();
+    }
+
+    // --- Shopping Cart & Calculations ---
+    function toggleCartDrawer(open) {
+      const drawer = document.getElementById('cart-drawer');
+      const overlay = document.getElementById('cart-drawer-overlay');
+      if (open) {
+        overlay.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+        renderCart();
+      } else {
+        overlay.classList.add('hidden');
+        drawer.classList.add('translate-x-full');
+      }
+    }
+
+    function addToCart(productId) {
+      const prod = STORE_PRODUCTS.find(p => p.id === productId);
+      if (!prod) return;
+      const existing = cart.find(i => i.id === productId);
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cart.push({ ...prod, quantity: 1 });
+      }
+      updateCartBadge();
+      showToast(`Added ${prod.title.slice(0, 25)}... to bag!`);
+      toggleCartDrawer(true);
+    }
+
+    function updateCartItemQty(productId, delta) {
+      const item = cart.find(i => i.id === productId);
+      if (!item) return;
+      item.quantity += delta;
+      if (item.quantity <= 0) {
+        cart = cart.filter(i => i.id !== productId);
+      }
+      updateCartBadge();
+      renderCart();
+    }
+
+    function updateCartBadge() {
+      const count = cart.reduce((acc, i) => acc + i.quantity, 0);
+      document.getElementById('header-bag-count').textContent = count;
+      document.getElementById('cart-drawer-count').textContent = `${count} items`;
+      const bagBtn = document.getElementById('header-bag-btn');
+      if (count > 0 || activeSection === 'store') {
+        bagBtn.classList.remove('hidden');
+      } else {
+        bagBtn.classList.add('hidden');
+      }
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cart-items-container');
+      const emptyState = document.getElementById('cart-empty-state');
+      const checkoutBtn = document.getElementById('cart-checkout-btn');
+
+      if (cart.length === 0) {
+        container.innerHTML = '';
+        container.appendChild(emptyState);
+        emptyState.classList.remove('hidden');
+        checkoutBtn.disabled = true;
+        updateCartTotals(0);
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      checkoutBtn.disabled = false;
+
+      let subtotalCents = 0;
+      container.innerHTML = cart.map(item => {
+        const itemTotal = item.priceCents * item.quantity;
+        subtotalCents += itemTotal;
+        return `
+          <div class="flex items-center gap-3 p-3 bg-[#FDFBF7] border border-stone-200 rounded-xl">
+            <img src="${item.imageUrl}" alt="${item.title}" class="w-14 h-14 object-cover rounded-lg bg-stone-100" />
+            <div class="flex-1 min-w-0">
+              <h4 class="text-xs font-medium text-stone-900 truncate">${item.title}</h4>
+              <p class="text-[11px] text-stone-500 font-mono mt-0.5">${formatMoney(item.priceCents)} &times; ${item.quantity}</p>
+              <div class="flex items-center gap-2 mt-2">
+                <button onclick="updateCartItemQty('${item.id}', -1)" class="w-5 h-5 rounded bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold flex items-center justify-center">-</button>
+                <span class="text-xs font-mono font-medium">${item.quantity}</span>
+                <button onclick="updateCartItemQty('${item.id}', 1)" class="w-5 h-5 rounded bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold flex items-center justify-center">+</button>
+                <button onclick="updateCartItemQty('${item.id}', -999)" class="text-[10px] text-stone-400 hover:text-red-600 ml-2">Remove</button>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="text-xs font-bold text-stone-900 font-mono">${formatMoney(itemTotal)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateCartTotals(subtotalCents);
+    }
+
+    function updateCartTotals(subtotalCents) {
+      document.getElementById('cart-subtotal').textContent = formatMoney(subtotalCents);
+
+      const freeShippingGoalCents = 9500;
+      const progressPct = Math.min(100, Math.round((subtotalCents / freeShippingGoalCents) * 100));
+      document.getElementById('shipping-progress-pct').textContent = `${progressPct}%`;
+      document.getElementById('shipping-progress-bar').style.width = `${progressPct}%`;
+
+      let shippingCents = subtotalCents >= freeShippingGoalCents || subtotalCents === 0 ? 0 : 800;
+      if (subtotalCents >= freeShippingGoalCents) {
+        document.getElementById('shipping-progress-text').textContent = 'Free Tracked Shipping Unlocked!';
+        document.getElementById('cart-shipping').innerHTML = '<span class="text-emerald-700 font-bold">FREE</span>';
+      } else {
+        const remaining = freeShippingGoalCents - subtotalCents;
+        document.getElementById('shipping-progress-text').textContent = `Add ${formatMoney(remaining)} for Free Tracked Shipping`;
+        document.getElementById('cart-shipping').textContent = formatMoney(shippingCents);
+      }
+
+      let discountCents = 0;
+      const discountRow = document.getElementById('discount-row');
+      if (appliedPromo && subtotalCents >= (appliedPromo.minOrderCents || 0)) {
+        discountCents = Math.round(subtotalCents * (appliedPromo.discountPct / 100));
+        discountRow.style.display = 'flex';
+        document.getElementById('cart-discount').textContent = `-${formatMoney(discountCents)}`;
+      } else {
+        discountRow.style.display = 'none';
+      }
+
+      const totalCents = Math.max(0, subtotalCents - discountCents + shippingCents);
+      document.getElementById('cart-total').textContent = formatMoney(totalCents);
+    }
+
+    function applyPromo(code) {
+      if (code === 'PICKRAS15') {
+        appliedPromo = { code: 'PICKRAS15', discountPct: 15, minOrderCents: 4000 };
+      } else {
+        showToast('Invalid promo code');
+        return;
+      }
+      document.getElementById('applied-coupon-display').classList.remove('hidden');
+      document.getElementById('applied-coupon-code').textContent = appliedPromo.code;
+      document.getElementById('applied-discount-pct').textContent = appliedPromo.discountPct;
+      showToast(`Promo ${appliedPromo.code} applied!`);
+      renderCart();
+    }
+
+    function applyManualPromo() {
+      const code = document.getElementById('cart-coupon-input').value.trim().toUpperCase();
+      applyPromo(code);
+    }
+
+    function removePromo() {
+      appliedPromo = null;
+      document.getElementById('applied-coupon-display').classList.add('hidden');
+      showToast('Promo code removed');
+      renderCart();
+    }
+
+    function openCheckoutModal() {
+      toggleCartDrawer(false);
+      const totalStr = document.getElementById('cart-total').textContent;
+      document.getElementById('checkout-payable-total').textContent = totalStr;
+      document.getElementById('checkout-form').classList.remove('hidden');
+      document.getElementById('order-confirmed-view').classList.add('hidden');
+      document.getElementById('checkout-modal').classList.remove('hidden');
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').classList.add('hidden');
+    }
+
+    function handleCheckoutSubmit(e) {
+      e.preventDefault();
+      const buyerName = document.getElementById('buyer-name').value;
+      const orderId = 'PKR-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+
+      document.getElementById('confirmed-order-id').textContent = orderId;
+      document.getElementById('confirmed-buyer').textContent = buyerName;
+      document.getElementById('checkout-form').classList.add('hidden');
+      document.getElementById('order-confirmed-view').classList.remove('hidden');
+
+      cart = [];
+      updateCartBadge();
+      showToast('Order confirmed! Access receipt dispatched.');
+    }
+
+    // --- Contact Form ---
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      const ticketId = 'TCK-' + Math.floor(100000 + Math.random() * 900000);
+      document.getElementById('contact-ticket-id').textContent = ticketId;
+      document.getElementById('contact-form').reset();
+      document.getElementById('contact-success').classList.remove('hidden');
+      showToast(`Inquiry sent! Ticket: ${ticketId}`);
+    }
+
+    // --- Auth Modal ---
+    function openAuthModal() {
+      document.getElementById('auth-modal').classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+    }
+
+    // --- Initial Load ---
+    document.addEventListener('DOMContentLoaded', () => {
+      renderBlogArticles();
+      renderStoreGoods();
+      renderProductAffiliates();
+      renderServiceAffiliates();
+    });
+  </script>
+</body>
+</html>

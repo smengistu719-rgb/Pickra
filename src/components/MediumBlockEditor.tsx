@@ -123,7 +123,7 @@ function escapeHtmlText(raw: string): string {
 function markdownInlineToHtml(markdown: string): string {
   if (!markdown) return '';
   const tokenRegex =
-    /(\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*)/g;
+    /(<span style="color:([^"]+)">([^<]+)<\/span>|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*)/g;
   let result = '';
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -136,15 +136,19 @@ function markdownInlineToHtml(markdown: string): string {
       );
     }
     if (match[2] !== undefined && match[3] !== undefined) {
-      const safeHref = escapeHtmlText(match[3]);
-      const safeLabel = escapeHtmlText(match[2]);
+      const safeColor = escapeHtmlText(match[2]);
+      const safeContent = escapeHtmlText(match[3]);
+      result += `<span style="color:${safeColor}" class="font-medium">${safeContent}</span>`;
+    } else if (match[4] !== undefined && match[5] !== undefined) {
+      const safeHref = escapeHtmlText(match[5]);
+      const safeLabel = escapeHtmlText(match[4]);
       result += `<a href="${safeHref}" data-inline-link="true" class="text-[#9A3412] underline decoration-[#9A3412]/70 underline-offset-4 font-medium cursor-pointer">${safeLabel}</a>`;
-    } else if (match[4] !== undefined) {
+    } else if (match[6] !== undefined) {
       result += `<strong class="font-semibold">${escapeHtmlText(
-        match[4]
+        match[6]
       )}</strong>`;
-    } else if (match[5] !== undefined) {
-      result += `<em class="italic">${escapeHtmlText(match[5])}</em>`;
+    } else if (match[7] !== undefined) {
+      result += `<em class="italic">${escapeHtmlText(match[7])}</em>`;
     }
     lastIndex = tokenRegex.lastIndex;
   }
@@ -174,6 +178,22 @@ function serializeChildNodesToMarkdown(parent: Node): string {
     }
 
     const inner = serializeChildNodesToMarkdown(el);
+
+    if (tag === 'FONT') {
+      const color = el.getAttribute('color');
+      if (color && inner) {
+        out += `<span style="color:${color}">${inner}</span>`;
+        return;
+      }
+    }
+
+    if (tag === 'SPAN') {
+      const color = el.style.color;
+      if (color && inner) {
+        out += `<span style="color:${color}">${inner}</span>`;
+        return;
+      }
+    }
 
     if (tag === 'A') {
       const rawHref = (el.getAttribute('href') || '').trim();
@@ -692,6 +712,31 @@ export const MediumBlockEditor: React.FC<MediumBlockEditorProps> = ({
       ? `${target.text}${target.text.endsWith(' ') ? '' : ' '}${suffix}`
       : suffix;
     updateBlock(blockId, (prev) => ({ ...prev, text: nextText } as StoryBlock));
+    focusBlockSoon(blockId);
+  }
+
+  function applyTextColor(blockId: string, colorHex: string) {
+    const el = blockEditableRefs.current[blockId];
+    const target = blocks.find((b) => b.id === blockId);
+    if (!el || !target) return;
+    const sel = window.getSelection();
+    if (
+      sel &&
+      sel.rangeCount > 0 &&
+      el.contains(sel.anchorNode) &&
+      !sel.isCollapsed
+    ) {
+      document.execCommand('foreColor', false, colorHex);
+      const nextMd = domNodeToMarkdown(el);
+      updateBlock(blockId, (prev) => ({ ...prev, text: nextMd } as StoryBlock));
+    } else {
+      const wrapped = `<span style="color:${colorHex}">color text</span>`;
+      const nextText =
+        'text' in target && target.text
+          ? `${target.text} ${wrapped}`
+          : wrapped;
+      updateBlock(blockId, (prev) => ({ ...prev, text: nextText } as StoryBlock));
+    }
     focusBlockSoon(blockId);
   }
 
@@ -1627,8 +1672,8 @@ export const MediumBlockEditor: React.FC<MediumBlockEditorProps> = ({
                     <div className="flex-1 min-w-0">
                       {/* Contextual Formatting & Link Toolbar for Focused Text Blocks */}
                       {isTextKind && isFocused && (
-                        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-[#1C1917] text-stone-200 rounded-lg text-xs">
-                          <div className="flex items-center gap-1">
+                        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-[#1C1917] text-stone-200 rounded-lg text-xs shadow-md">
+                          <div className="flex flex-wrap items-center gap-1.5">
                             <button
                               type="button"
                               onMouseDown={(e) => {
@@ -1663,13 +1708,16 @@ export const MediumBlockEditor: React.FC<MediumBlockEditorProps> = ({
                               <span>Add Link</span>
                             </button>
 
-                            <span className="mx-1 text-stone-600">|</span>
+                            <span className="mx-0.5 text-stone-600">|</span>
 
+                            <span className="text-[10px] text-stone-400 uppercase font-semibold">
+                              Size:
+                            </span>
                             {(
                               [
-                                ['paragraph', 'Text'],
-                                ['heading', 'H2'],
-                                ['subheading', 'H3'],
+                                ['paragraph', 'Normal'],
+                                ['heading', 'H2 (Large)'],
+                                ['subheading', 'H3 (Medium)'],
                                 ['quote', 'Quote'],
                               ] as const
                             ).map(([tType, label]) => (
@@ -1682,12 +1730,38 @@ export const MediumBlockEditor: React.FC<MediumBlockEditorProps> = ({
                                 }}
                                 className={`px-2 py-1 rounded text-[11px] font-medium cursor-pointer ${
                                   block.type === tType
-                                    ? 'bg-white text-stone-900'
+                                    ? 'bg-white text-stone-900 font-semibold'
                                     : 'hover:bg-stone-800 text-stone-300'
                                 }`}
                               >
                                 {label}
                               </button>
+                            ))}
+
+                            <span className="mx-0.5 text-stone-600">|</span>
+
+                            <span className="text-[10px] text-stone-400 uppercase font-semibold">
+                              Color:
+                            </span>
+                            {[
+                              { label: 'Ink', hex: '#1C1917' },
+                              { label: 'Terracotta', hex: '#9A3412' },
+                              { label: 'Emerald', hex: '#047857' },
+                              { label: 'Sapphire', hex: '#1D4ED8' },
+                              { label: 'Amber', hex: '#B45309' },
+                              { label: 'Slate', hex: '#64748B' },
+                            ].map((col) => (
+                              <button
+                                key={col.hex}
+                                type="button"
+                                title={`Text Color: ${col.label}`}
+                                onMouseDown={(e) => {
+                                  e.preventDefault();
+                                  applyTextColor(block.id, col.hex);
+                                }}
+                                className="w-3.5 h-3.5 rounded-full border border-stone-500 hover:scale-125 transition-transform cursor-pointer shrink-0"
+                                style={{ backgroundColor: col.hex }}
+                              />
                             ))}
                           </div>
 

@@ -197,6 +197,8 @@ function PickraShell() {
   // Blog filters
   const [blogCategory, setBlogCategory] = useState<'All' | PostCategory>('All');
   const [blogSearch, setBlogSearch] = useState('');
+  const [blogFeedSubscribed, setBlogFeedSubscribed] = useState(false);
+  const [blogFeedEmail, setBlogFeedEmail] = useState('');
 
   // Product Affiliate page filters
   const [productKindFilter, setProductKindFilter] = useState<
@@ -2059,6 +2061,65 @@ function PickraShell() {
                   })}
                 </div>
               )}
+
+              {/* Public Blog Reader Newsletter Subscription Card */}
+              <div className="mt-14 p-8 sm:p-10 bg-white border border-stone-200/90 rounded-2xl shadow-xs text-center max-w-2xl mx-auto space-y-3">
+                <span className="text-xs font-semibold tracking-wider uppercase text-[#9A3412]">
+                  Pickras Global Reader Community
+                </span>
+                <h3 className="font-serif text-2xl font-medium text-stone-900">
+                  Stay updated with our newest dispatches
+                </h3>
+                <p className="text-xs sm:text-sm text-stone-600 max-w-lg mx-auto leading-relaxed">
+                  Join readers exploring long-form essays, field guides, and independent visual stories. Never spammed, free and open to everyone.
+                </p>
+                {blogFeedSubscribed ? (
+                  <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl max-w-md mx-auto text-xs text-emerald-800 font-medium">
+                    Thank you for subscribing! You will receive future Pickras editorial dispatches directly in your inbox.
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const val = blogFeedEmail.trim();
+                      if (val && val.includes('@')) {
+                        try {
+                          const existing = JSON.parse(
+                            localStorage.getItem('pickras_blog_subscribers') || '[]'
+                          );
+                          if (!existing.includes(val)) {
+                            existing.push(val);
+                            localStorage.setItem(
+                              'pickras_blog_subscribers',
+                              JSON.stringify(existing)
+                            );
+                          }
+                        } catch {
+                          // ignore storage errors
+                        }
+                        setBlogFeedSubscribed(true);
+                        setBlogFeedEmail('');
+                      }
+                    }}
+                    className="flex flex-col sm:flex-row items-center justify-center gap-2 max-w-md mx-auto pt-2"
+                  >
+                    <input
+                      type="email"
+                      required
+                      value={blogFeedEmail}
+                      onChange={(e) => setBlogFeedEmail(e.target.value)}
+                      placeholder="Enter your email address..."
+                      className="w-full px-3.5 py-2.5 text-xs bg-[#FBF9F5] border border-stone-300 rounded-lg text-stone-900 focus:outline-none focus:border-[#9A3412]"
+                    />
+                    <button
+                      type="submit"
+                      className="w-full sm:w-auto px-5 py-2.5 text-xs font-semibold text-white bg-[#1C1917] hover:bg-[#9A3412] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      Subscribe Free
+                    </button>
+                  </form>
+                )}
+              </div>
             </section>
           </div>
         )}

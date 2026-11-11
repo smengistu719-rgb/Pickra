@@ -2,11 +2,21 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
+  Bell,
   BookOpen,
   Camera,
+  Check,
+  Copy,
+  ExternalLink,
+  Linkedin,
+  Mail,
+  MessageCircle,
   Palette,
   PenLine,
+  Send,
+  Share2,
   Trash2,
+  Twitter,
 } from 'lucide-react';
 import {
   AffiliateOffer,
@@ -59,6 +69,82 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
   );
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [coverBusy, setCoverBusy] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [subscribeEmail, setSubscribeEmail] = useState('');
+  const [isSubscribed, setIsSubscribed] = useState(false);
+  const [sidebarSubscribeEmail, setSidebarSubscribeEmail] = useState('');
+  const [isSidebarSubscribed, setIsSidebarSubscribed] = useState(false);
+
+  function handleCopyLink() {
+    const url = window.location.href;
+    void navigator.clipboard.writeText(url).then(() => {
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    });
+  }
+
+  function handleShare(
+    platform: 'telegram' | 'whatsapp' | 'twitter' | 'linkedin' | 'email'
+  ) {
+    const url = window.location.href;
+    const title = post.title;
+    if (platform === 'telegram') {
+      window.open(
+        `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`,
+        '_blank',
+        'noopener,noreferrer'
+      );
+    } else if (platform === 'whatsapp') {
+      window.open(
+        `https://wa.me/?text=${encodeURIComponent(`${title} — ${url}`)}`,
+        '_blank',
+        'noopener,noreferrer'
+      );
+    } else if (platform === 'twitter') {
+      window.open(
+        `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`,
+        '_blank',
+        'noopener,noreferrer'
+      );
+    } else if (platform === 'linkedin') {
+      window.open(
+        `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
+        '_blank',
+        'noopener,noreferrer'
+      );
+    } else if (platform === 'email') {
+      window.location.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(
+        `Read this dispatch on Pickras: ${title}\n\n${url}`
+      )}`;
+    }
+  }
+
+  function handleSubscribeSubmit(e: React.FormEvent, isSidebar = false) {
+    e.preventDefault();
+    const emailToUse = (isSidebar ? sidebarSubscribeEmail : subscribeEmail).trim();
+    if (!emailToUse || !emailToUse.includes('@')) return;
+    try {
+      const existing = JSON.parse(
+        localStorage.getItem('pickras_blog_subscribers') || '[]'
+      );
+      if (!existing.includes(emailToUse)) {
+        existing.push(emailToUse);
+        localStorage.setItem(
+          'pickras_blog_subscribers',
+          JSON.stringify(existing)
+        );
+      }
+    } catch {
+      // ignore storage errors
+    }
+    if (isSidebar) {
+      setIsSidebarSubscribed(true);
+      setSidebarSubscribeEmail('');
+    } else {
+      setIsSubscribed(true);
+      setSubscribeEmail('');
+    }
+  }
 
   useEffect(() => {
     setActiveTheme(post.theme || 'classic');
@@ -272,6 +358,93 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
           >
             {post.subtitle}
           </p>
+
+          {/* Reader Action Bar: Share & Subscribe */}
+          <div className="mt-6 pt-5 border-t border-stone-200/70 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              <span className={`font-medium mr-1 ${palette.mutedClass}`}>
+                Share dispatch:
+              </span>
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                title="Copy Article Link"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 transition-colors cursor-pointer text-xs"
+              >
+                {copiedLink ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    <span className="text-emerald-700 font-medium">
+                      Link Copied!
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>Copy Link</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleShare('telegram')}
+                title="Share on Telegram"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 transition-colors cursor-pointer text-xs font-medium"
+              >
+                <Send className="w-3.5 h-3.5" />
+                <span>Telegram</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleShare('whatsapp')}
+                title="Share on WhatsApp"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition-colors cursor-pointer text-xs font-medium"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>WhatsApp</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleShare('twitter')}
+                title="Share on X"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 transition-colors cursor-pointer text-xs font-medium"
+              >
+                <Twitter className="w-3.5 h-3.5" />
+                <span>X</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleShare('linkedin')}
+                title="Share on LinkedIn"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 transition-colors cursor-pointer text-xs font-medium"
+              >
+                <Linkedin className="w-3.5 h-3.5" />
+                <span>LinkedIn</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleShare('email')}
+                title="Share via Email"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 transition-colors cursor-pointer text-xs"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                <span>Email</span>
+              </button>
+            </div>
+
+            <a
+              href="#newsletter-subscribe"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#9A3412] text-white hover:bg-[#7C2D12] text-xs font-medium transition-colors cursor-pointer shrink-0"
+            >
+              <Bell className="w-3.5 h-3.5" />
+              <span>Subscribe to Dispatches</span>
+            </a>
+          </div>
         </header>
 
         {/* Hero Visual */}
@@ -332,10 +505,165 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
               enableDropCap={true}
               articleTheme={activeTheme}
             />
+
+            {/* End of Essay Share & Engagement */}
+            <div className="mt-12 pt-8 border-t border-stone-200/80 space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h4 className="font-serif text-base font-medium text-stone-900">
+                    Enjoyed this dispatch? Share with your network:
+                  </h4>
+                  <p className="text-xs text-stone-500 mt-0.5">
+                    Help independent editorial essays reach thoughtful readers worldwide.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleCopyLink}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium cursor-pointer transition-colors"
+                  >
+                    {copiedLink ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    <span>{copiedLink ? 'Copied!' : 'Copy Link'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleShare('telegram')}
+                    className="p-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 cursor-pointer"
+                    title="Share on Telegram"
+                  >
+                    <Send className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleShare('whatsapp')}
+                    className="p-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 cursor-pointer"
+                    title="Share on WhatsApp"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleShare('twitter')}
+                    className="p-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 cursor-pointer"
+                    title="Share on X"
+                  >
+                    <Twitter className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleShare('linkedin')}
+                    className="p-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 cursor-pointer"
+                    title="Share on LinkedIn"
+                  >
+                    <Linkedin className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleShare('email')}
+                    className="p-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 cursor-pointer"
+                    title="Share via Email"
+                  >
+                    <Mail className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Newsletter Subscription Box */}
+              <div
+                id="newsletter-subscribe"
+                className="p-6 sm:p-8 bg-white border border-stone-200/90 rounded-2xl shadow-sm text-stone-900 space-y-4"
+              >
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#9A3412]">
+                  <Bell className="w-4 h-4" />
+                  <span>Pickras Editorial Newsletter</span>
+                </div>
+                <div>
+                  <h3 className="font-serif text-xl sm:text-2xl font-medium text-stone-900 leading-snug">
+                    Subscribe to Pickras Dispatches
+                  </h3>
+                  <p className="mt-1 text-xs sm:text-sm text-stone-600 leading-relaxed">
+                    Get full-length editorial essays, field notes, and studio dispatches delivered straight to your inbox without algorithms or clutter. Free and open to everyone.
+                  </p>
+                </div>
+
+                {isSubscribed ? (
+                  <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-2.5 text-xs text-emerald-800">
+                    <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span className="font-medium">
+                      Thank you for subscribing! You are now on the Pickras reader list for future dispatches.
+                    </span>
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={(e) => handleSubscribeSubmit(e, false)}
+                    className="flex flex-col sm:flex-row items-stretch gap-2.5 pt-1"
+                  >
+                    <input
+                      type="email"
+                      required
+                      value={subscribeEmail}
+                      onChange={(e) => setSubscribeEmail(e.target.value)}
+                      placeholder="Enter your email address..."
+                      className="flex-1 px-3.5 py-2.5 text-xs bg-[#FBF9F5] border border-stone-300 rounded-lg focus:outline-none focus:border-[#9A3412] text-stone-900"
+                    />
+                    <button
+                      type="submit"
+                      className="px-5 py-2.5 text-xs font-semibold text-white bg-[#1C1917] hover:bg-[#9A3412] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      Subscribe Free
+                    </button>
+                  </form>
+                )}
+              </div>
+            </div>
           </div>
 
           {/* Sticky Margin Rail: Pure Blog Outline + More From the Blog */}
           <aside className="lg:col-span-4 lg:sticky lg:top-20 bg-white border border-stone-200/90 rounded-xl p-6 space-y-6 text-stone-900">
+            {/* Sidebar Compact Subscribe Box */}
+            <div className="p-4 bg-[#FBF9F5] border border-stone-200 rounded-xl space-y-2.5">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-[#9A3412]">
+                <Bell className="w-3.5 h-3.5" />
+                <span>Reader Subscription</span>
+              </div>
+              <h4 className="font-serif text-sm font-semibold text-stone-900">
+                Get Future Dispatches
+              </h4>
+              <p className="text-[11px] text-stone-600 leading-relaxed">
+                Join readers receiving Pickras long-form essays and field guides.
+              </p>
+              {isSidebarSubscribed ? (
+                <div className="text-[11px] font-medium text-emerald-700 bg-emerald-50 p-2 rounded border border-emerald-200 flex items-center gap-1.5">
+                  <Check className="w-3 h-3 text-emerald-600" />
+                  <span>Subscribed! Welcome aboard.</span>
+                </div>
+              ) : (
+                <form
+                  onSubmit={(e) => handleSubscribeSubmit(e, true)}
+                  className="space-y-2 pt-1"
+                >
+                  <input
+                    type="email"
+                    required
+                    value={sidebarSubscribeEmail}
+                    onChange={(e) => setSidebarSubscribeEmail(e.target.value)}
+                    placeholder="Your email address..."
+                    className="w-full px-2.5 py-1.5 text-xs bg-white border border-stone-300 rounded-lg text-stone-900 focus:outline-none focus:border-[#9A3412]"
+                  />
+                  <button
+                    type="submit"
+                    className="w-full px-3 py-1.5 text-xs font-semibold text-white bg-[#1C1917] hover:bg-[#9A3412] rounded-lg cursor-pointer transition-colors"
+                  >
+                    Subscribe
+                  </button>
+                </form>
+              )}
+            </div>
             {sectionHeadings.length > 0 && (
               <div className="pb-5 border-b border-stone-200/80">
                 <div className="flex items-center gap-1.5 text-xs font-medium text-[#9A3412]">

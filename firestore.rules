@@ -265,6 +265,7 @@ service cloud.firestore {
           'sku', 'priceCents', 'compareAtCents', 'stockCount', 'badgeLabel',
           'imageKey', 'videoUrl', 'digitalFileUrl', 'digitalFileName', 'digitalFileType',
           'hasDigitalAsset', 'approvalStatus', 'moderationNote', 'lastOrderRef',
+          'contactChannel', 'contactTelegram', 'contactWhatsApp', 'contactEmail',
           'summary', 'highlights', 'deliveryNote', 'featured',
           'status', 'createdAt', 'updatedAt'
         ]) &&
@@ -301,6 +302,13 @@ service cloud.firestore {
           data.lastOrderRef.size() <= 128 &&
           (data.lastOrderRef.size() == 0 || isValidId(data.lastOrderRef))
         )) &&
+        (!('contactChannel' in data) || (
+          data.contactChannel is string &&
+          data.contactChannel in ['cart', 'telegram', 'whatsapp', 'email']
+        )) &&
+        (!('contactTelegram' in data) || (data.contactTelegram is string && data.contactTelegram.size() <= 120)) &&
+        (!('contactWhatsApp' in data) || (data.contactWhatsApp is string && data.contactWhatsApp.size() <= 80)) &&
+        (!('contactEmail' in data) || (data.contactEmail is string && data.contactEmail.size() <= 120)) &&
         data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 1500 &&
         isValidHighlightsList(data.highlights) &&
         data.deliveryNote is string && data.deliveryNote.size() >= 2 && data.deliveryNote.size() <= 200 &&

@@ -11,6 +11,7 @@ import {
   Download,
   ExternalLink,
   FileDown,
+  Globe,
   Link2,
   Lock,
   LogOut,
@@ -6273,6 +6274,63 @@ export const PublisherStudio: React.FC<PublisherStudioProps> = ({
                     Save Profile &amp; Tracking IDs
                   </button>
                 </form>
+
+                {/* Hosting & Production Deployment Pre-Flight Checklist */}
+                <div className="bg-white border border-stone-200/90 rounded-xl p-6 space-y-4">
+                  <div className="pb-3 border-b border-stone-200/80 flex items-center justify-between gap-2">
+                    <div>
+                      <h3 className="font-serif text-lg font-medium text-stone-900">
+                        Production Hosting &amp; Domain Pre-Flight Checklist
+                      </h3>
+                      <p className="mt-0.5 text-xs text-stone-500">
+                        Essential checks and configuration steps before launching on Netlify, Vercel, Firebase Hosting, or custom domains.
+                      </p>
+                    </div>
+                    <Globe className="w-4 h-4 text-[#9A3412] shrink-0" />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
+                    <div className="p-3.5 bg-[#FBF9F5] border border-stone-200 rounded-lg space-y-1.5">
+                      <div className="font-semibold text-stone-900 flex items-center gap-1.5">
+                        <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                        <span>1. SPA Routing &amp; 200 Rewrites</span>
+                      </div>
+                      <p className="text-stone-600 leading-relaxed">
+                        Configured in <span className="font-mono text-[11px]">public/_redirects</span> and <span className="font-mono text-[11px]">netlify.toml</span> (<span className="font-mono text-[11px]">/* &rarr; /index.html 200</span>). Direct hits and page refreshes on <span className="font-mono text-[11px]">/admin</span>, <span className="font-mono text-[11px]">/store</span>, etc. will not 404.
+                      </p>
+                    </div>
+
+                    <div className="p-3.5 bg-[#FBF9F5] border border-stone-200 rounded-lg space-y-1.5">
+                      <div className="font-semibold text-stone-900 flex items-center gap-1.5">
+                        <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                        <span>2. Production Firebase Security Rules</span>
+                      </div>
+                      <p className="text-stone-600 leading-relaxed">
+                        Deployed via Cloud Firestore. Public visitors have read-only access to published content, while seller edits, digital file vaults, and admin portals are strictly verified.
+                      </p>
+                    </div>
+
+                    <div className="p-3.5 bg-[#FBF9F5] border border-stone-200 rounded-lg space-y-1.5">
+                      <div className="font-semibold text-stone-900 flex items-center gap-1.5">
+                        <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                        <span>3. Firebase Auth Authorized Domains</span>
+                      </div>
+                      <p className="text-stone-600 leading-relaxed">
+                        When using a custom domain or hosting URL (e.g. <span className="font-mono text-[11px]">yourbrand.netlify.app</span>), remember to add it to <em>Firebase Console &rarr; Authentication &rarr; Settings &rarr; Authorized domains</em>.
+                      </p>
+                    </div>
+
+                    <div className="p-3.5 bg-[#FBF9F5] border border-stone-200 rounded-lg space-y-1.5">
+                      <div className="font-semibold text-stone-900 flex items-center gap-1.5">
+                        <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                        <span>4. Direct Store &amp; Guest Shopping</span>
+                      </div>
+                      <p className="text-stone-600 leading-relaxed">
+                        Guests can browse, add to bag, and purchase directly without account creation. Digital downloads are locked in a secure vault and unlocked only upon verified payment.
+                      </p>
+                    </div>
+                  </div>
+                </div>
 
                 {/* Co-Admin Access Control Registry */}
                 <div className="bg-white border border-stone-200/90 rounded-xl p-6 space-y-4">

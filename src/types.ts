@@ -554,6 +554,10 @@ export interface DirectProduct {
   approvalStatus?: ProductApprovalStatus;
   moderationNote?: string;
   lastOrderRef?: string;
+  contactChannel?: 'cart' | 'telegram' | 'whatsapp' | 'email';
+  contactTelegram?: string;
+  contactWhatsApp?: string;
+  contactEmail?: string;
   summary: string;
   highlights: string[];
   deliveryNote: string;

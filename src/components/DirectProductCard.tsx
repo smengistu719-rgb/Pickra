@@ -1,9 +1,19 @@
 import React, { useRef, useState } from 'react';
-import { Camera, Check, PenLine, ShoppingBag, Trash2 } from 'lucide-react';
+import {
+  Camera,
+  Check,
+  Mail,
+  MessageCircle,
+  PenLine,
+  Send,
+  ShoppingBag,
+  Trash2,
+} from 'lucide-react';
 import { DirectProduct } from '../types';
 import { compressImageFileToDataUrl, formatPriceCents } from '../firebase';
 import { ResilientImage } from './ResilientImage';
 import { useFirebaseApp } from '../context/FirebaseContext';
+import { buildProductContactAction } from '../utils/productContact';
 
 interface DirectProductCardProps {
   product: DirectProduct;
@@ -53,6 +63,18 @@ export const DirectProductCard: React.FC<DirectProductCardProps> = ({
       )
     : 0;
 
+  const contactAction = buildProductContactAction(product);
+
+  function handleContactSeller(e: React.MouseEvent) {
+    e.stopPropagation();
+    if (!contactAction) return;
+    if (contactAction.type === 'email') {
+      window.location.href = contactAction.url;
+    } else {
+      window.open(contactAction.url, '_blank', 'noopener,noreferrer');
+    }
+  }
+
   function handleAdd(e: React.MouseEvent) {
     e.stopPropagation();
     if (isOutOfStock) return;
@@ -64,6 +86,10 @@ export const DirectProductCard: React.FC<DirectProductCardProps> = ({
   function handleBuyNow(e: React.MouseEvent) {
     e.stopPropagation();
     if (isOutOfStock) return;
+    if (contactAction) {
+      handleContactSeller(e);
+      return;
+    }
     if (siteConfig.storeCheckoutEnabled === false) {
       addToCart(product.id, 1, true);
       return;
@@ -139,15 +165,32 @@ export const DirectProductCard: React.FC<DirectProductCardProps> = ({
                   </span>
                 )}
               </div>
-              <button
-                type="button"
-                disabled={isOutOfStock}
-                onClick={handleAdd}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#9A3412] hover:text-stone-900 disabled:text-stone-400 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <ShoppingBag className="w-3.5 h-3.5" />
-                <span>{isOutOfStock ? 'Sold Out' : 'Add to Bag'}</span>
-              </button>
+              {contactAction ? (
+                <button
+                  type="button"
+                  onClick={handleContactSeller}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#9A3412] hover:text-stone-900 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  {contactAction.type === 'whatsapp' ? (
+                    <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
+                  ) : contactAction.type === 'telegram' ? (
+                    <Send className="w-3.5 h-3.5 text-sky-600" />
+                  ) : (
+                    <Mail className="w-3.5 h-3.5 text-[#9A3412]" />
+                  )}
+                  <span>{contactAction.label}</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={isOutOfStock}
+                  onClick={handleAdd}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#9A3412] hover:text-stone-900 disabled:text-stone-400 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <ShoppingBag className="w-3.5 h-3.5" />
+                  <span>{isOutOfStock ? 'Sold Out' : 'Add to Bag'}</span>
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -294,28 +337,51 @@ export const DirectProductCard: React.FC<DirectProductCardProps> = ({
                 </div>
               </div>
 
-              <button
-                type="button"
-                disabled={isOutOfStock}
-                onClick={handleAdd}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#1C1917] hover:bg-[#9A3412] disabled:bg-stone-300 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                {justAdded ? (
-                  <>
-                    <Check className="w-4 h-4" />
-                    <span>Added to Bag</span>
-                  </>
-                ) : (
-                  <>
-                    <ShoppingBag className="w-4 h-4" />
-                    <span>
-                      {isOutOfStock
-                        ? 'Sold Out'
-                        : `Buy Direct · ${formatPriceCents(product.priceCents)}`}
-                    </span>
-                  </>
-                )}
-              </button>
+              {contactAction ? (
+                <button
+                  type="button"
+                  onClick={handleContactSeller}
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-sm ${
+                    contactAction.type === 'whatsapp'
+                      ? 'bg-emerald-600 hover:bg-emerald-700'
+                      : contactAction.type === 'telegram'
+                      ? 'bg-sky-600 hover:bg-sky-700'
+                      : 'bg-[#9A3412] hover:bg-[#7C2D12]'
+                  }`}
+                >
+                  {contactAction.type === 'whatsapp' ? (
+                    <MessageCircle className="w-4 h-4" />
+                  ) : contactAction.type === 'telegram' ? (
+                    <Send className="w-4 h-4" />
+                  ) : (
+                    <Mail className="w-4 h-4" />
+                  )}
+                  <span>{contactAction.label}</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={isOutOfStock}
+                  onClick={handleAdd}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#1C1917] hover:bg-[#9A3412] disabled:bg-stone-300 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  {justAdded ? (
+                    <>
+                      <Check className="w-4 h-4" />
+                      <span>Added to Bag</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag className="w-4 h-4" />
+                      <span>
+                        {isOutOfStock
+                          ? 'Sold Out'
+                          : `Buy Direct · ${formatPriceCents(product.priceCents)}`}
+                      </span>
+                    </>
+                  )}
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -510,21 +576,44 @@ export const DirectProductCard: React.FC<DirectProductCardProps> = ({
               </button>
             )}
 
-            <button
-              type="button"
-              disabled={isOutOfStock}
-              onClick={handleBuyNow}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#1C1917] hover:bg-[#9A3412] disabled:bg-stone-300 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <ShoppingBag className="w-3.5 h-3.5" />
-              <span>
-                {isOutOfStock
-                  ? 'Sold Out'
-                  : checkoutDisabled
-                  ? 'Add to Bag'
-                  : 'Buy Now'}
-              </span>
-            </button>
+            {contactAction ? (
+              <button
+                type="button"
+                onClick={handleContactSeller}
+                className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                  contactAction.type === 'whatsapp'
+                    ? 'bg-emerald-600 hover:bg-emerald-700'
+                    : contactAction.type === 'telegram'
+                    ? 'bg-sky-600 hover:bg-sky-700'
+                    : 'bg-[#9A3412] hover:bg-[#7C2D12]'
+                }`}
+              >
+                {contactAction.type === 'whatsapp' ? (
+                  <MessageCircle className="w-3.5 h-3.5" />
+                ) : contactAction.type === 'telegram' ? (
+                  <Send className="w-3.5 h-3.5" />
+                ) : (
+                  <Mail className="w-3.5 h-3.5" />
+                )}
+                <span>{contactAction.label}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={isOutOfStock}
+                onClick={handleBuyNow}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#1C1917] hover:bg-[#9A3412] disabled:bg-stone-300 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <ShoppingBag className="w-3.5 h-3.5" />
+                <span>
+                  {isOutOfStock
+                    ? 'Sold Out'
+                    : checkoutDisabled
+                    ? 'Add to Bag'
+                    : 'Buy Now'}
+                </span>
+              </button>
+            )}
           </div>
         </div>
       </div>
