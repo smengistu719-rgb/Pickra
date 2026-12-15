@@ -28,6 +28,7 @@ import {
 import { ResilientImage } from './ResilientImage';
 import { markdownToBlocks } from '../utils/editorialBlocks';
 import { StoryBlocksRenderer } from './EditorialRichBlocks';
+import { AdSenseSlot } from './AdSenseSlot';
 import { useFirebaseApp } from '../context/FirebaseContext';
 import { compressImageFileToDataUrl } from '../firebase';
 
@@ -61,7 +62,7 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
   onDeletePost,
   onChangeCoverImage,
 }) => {
-  const { publishedPosts, recordPostView } = useFirebaseApp();
+  const { publishedPosts, recordPostView, siteConfig } = useFirebaseApp();
   const coverInputRef = useRef<HTMLInputElement | null>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeTheme, setActiveTheme] = useState<BlogColorTheme>(
@@ -620,6 +621,13 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
                   </form>
                 )}
               </div>
+
+              <AdSenseSlot
+                enabled={siteConfig.adsenseEnabled}
+                publisherId={siteConfig.adsensePublisherId}
+                slotId={siteConfig.adsenseBlogSlotId}
+                format="auto"
+              />
             </div>
           </div>
 

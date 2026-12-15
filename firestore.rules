@@ -118,6 +118,21 @@ service cloud.firestore {
         (items.size() < 6 || isValidPayoutAccountItem(items[5]));
     }
 
+    function isValidPriceOptionItem(val) {
+      return val is string && val.size() >= 3 && val.size() <= 140;
+    }
+
+    function isValidPriceOptionsList(items) {
+      return items is list &&
+        items.size() <= 6 &&
+        (items.size() < 1 || isValidPriceOptionItem(items[0])) &&
+        (items.size() < 2 || isValidPriceOptionItem(items[1])) &&
+        (items.size() < 3 || isValidPriceOptionItem(items[2])) &&
+        (items.size() < 4 || isValidPriceOptionItem(items[3])) &&
+        (items.size() < 5 || isValidPriceOptionItem(items[4])) &&
+        (items.size() < 6 || isValidPriceOptionItem(items[5]));
+    }
+
     function isValidOptionalVideoUrl(val) {
       return val is string &&
         val.size() <= 250000 &&
@@ -262,7 +277,7 @@ service cloud.firestore {
         ]) &&
         data.keys().hasOnly([
           'sellerId', 'sellerName', 'title', 'subtitle', 'kind', 'category',
-          'sku', 'priceCents', 'compareAtCents', 'stockCount', 'badgeLabel',
+          'sku', 'priceCents', 'compareAtCents', 'priceOptions', 'stockCount', 'badgeLabel',
           'imageKey', 'videoUrl', 'digitalFileUrl', 'digitalFileName', 'digitalFileType',
           'hasDigitalAsset', 'approvalStatus', 'moderationNote', 'lastOrderRef',
           'contactChannel', 'contactTelegram', 'contactWhatsApp', 'contactEmail',
@@ -283,6 +298,7 @@ service cloud.firestore {
         data.sku.matches('^[A-Z0-9\\-]+$') &&
         data.priceCents is int && data.priceCents >= 100 && data.priceCents <= 10000000 &&
         data.compareAtCents is int && data.compareAtCents >= 0 && data.compareAtCents <= 10000000 &&
+        (!('priceOptions' in data) || isValidPriceOptionsList(data.priceOptions)) &&
         data.stockCount is int && data.stockCount >= 0 && data.stockCount <= 100000 &&
         data.badgeLabel is string && data.badgeLabel.size() <= 40 &&
         data.imageKey is string && data.imageKey.size() >= 1 && data.imageKey.size() <= 180000 &&
@@ -477,7 +493,8 @@ service cloud.firestore {
           'defaultDisclosureText', 'storeCheckoutEnabled',
           'blogEnabled', 'storeEnabled', 'productAffiliateEnabled', 'serviceAffiliateEnabled',
           'showStarterSeeds', 'hiddenSeedIds',
-          'aboutMission', 'aboutStory', 'contactEmail', 'contactPhone', 'contactLocation', 'privacyPolicySummary',
+          'aboutMission', 'aboutStory', 'contactEmail', 'contactTelegram', 'contactPhone', 'contactLocation', 'privacyPolicySummary',
+          'adsenseEnabled', 'adsensePublisherId', 'adsenseBlogSlotId', 'adsenseDirectorySlotId', 'cookieConsentEnabled',
           'updatedBy', 'createdAt', 'updatedAt'
         ]) &&
         data.siteTagline is string && data.siteTagline.size() >= 4 && data.siteTagline.size() <= 140 &&
@@ -505,9 +522,15 @@ service cloud.firestore {
         (!('aboutMission' in data) || (data.aboutMission is string && data.aboutMission.size() <= 2500)) &&
         (!('aboutStory' in data) || (data.aboutStory is string && data.aboutStory.size() <= 4000)) &&
         (!('contactEmail' in data) || (data.contactEmail is string && data.contactEmail.size() <= 254)) &&
+        (!('contactTelegram' in data) || (data.contactTelegram is string && data.contactTelegram.size() <= 120)) &&
         (!('contactPhone' in data) || (data.contactPhone is string && data.contactPhone.size() <= 80)) &&
         (!('contactLocation' in data) || (data.contactLocation is string && data.contactLocation.size() <= 160)) &&
         (!('privacyPolicySummary' in data) || (data.privacyPolicySummary is string && data.privacyPolicySummary.size() <= 5000)) &&
+        (!('adsenseEnabled' in data) || data.adsenseEnabled is bool) &&
+        (!('adsensePublisherId' in data) || (data.adsensePublisherId is string && data.adsensePublisherId.size() <= 40 && data.adsensePublisherId.matches('^$|^ca-pub-[0-9]{10,20}$'))) &&
+        (!('adsenseBlogSlotId' in data) || (data.adsenseBlogSlotId is string && data.adsenseBlogSlotId.size() <= 32 && data.adsenseBlogSlotId.matches('^$|^[0-9]{6,20}$'))) &&
+        (!('adsenseDirectorySlotId' in data) || (data.adsenseDirectorySlotId is string && data.adsenseDirectorySlotId.size() <= 32 && data.adsenseDirectorySlotId.matches('^$|^[0-9]{6,20}$'))) &&
+        (!('cookieConsentEnabled' in data) || data.cookieConsentEnabled is bool) &&
         isValidId(data.updatedBy) &&
         isSignedIn() &&
         data.updatedBy == request.auth.uid &&
@@ -836,9 +859,10 @@ service cloud.firestore {
             isActiveSellerUser(request.auth.uid) &&
             incoming().diff(existing()).affectedKeys().hasOnly([
               'sellerName', 'title', 'subtitle', 'kind', 'category',
-              'sku', 'priceCents', 'compareAtCents', 'stockCount', 'badgeLabel',
+              'sku', 'priceCents', 'compareAtCents', 'priceOptions', 'stockCount', 'badgeLabel',
               'imageKey', 'videoUrl', 'digitalFileUrl', 'digitalFileName', 'digitalFileType',
               'hasDigitalAsset', 'approvalStatus', 'moderationNote',
+              'contactChannel', 'contactTelegram', 'contactWhatsApp', 'contactEmail',
               'summary', 'highlights', 'deliveryNote', 'featured',
               'status', 'updatedAt'
             ])
@@ -1107,7 +1131,8 @@ service cloud.firestore {
           'defaultDisclosureText', 'storeCheckoutEnabled',
           'blogEnabled', 'storeEnabled', 'productAffiliateEnabled', 'serviceAffiliateEnabled',
           'showStarterSeeds', 'hiddenSeedIds',
-          'aboutMission', 'aboutStory', 'contactEmail', 'contactPhone', 'contactLocation', 'privacyPolicySummary',
+          'aboutMission', 'aboutStory', 'contactEmail', 'contactTelegram', 'contactPhone', 'contactLocation', 'privacyPolicySummary',
+          'adsenseEnabled', 'adsensePublisherId', 'adsenseBlogSlotId', 'adsenseDirectorySlotId', 'cookieConsentEnabled',
           'updatedBy', 'updatedAt'
         ]) &&
         isAdmin();

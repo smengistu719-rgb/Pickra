@@ -35,6 +35,18 @@ import {
   sanitizePublicContactEmail,
   sha256Hex,
 } from './src/utils/ownerAuth';
+import {
+  parsePriceOptions,
+  serializePriceOption,
+} from './src/types';
+import { normalizeTelegramContact } from './src/utils/productContact';
+import { formatCurrencyFromUsdCents } from './src/utils/currency';
+import {
+  buildAdsTxtContent,
+  isValidAdSensePublisherId,
+  normalizeAdSensePublisherId,
+  normalizeAdSenseSlotId,
+} from './src/utils/adsense';
 
 export interface DirtyDozenAssertion {
   id: number;
@@ -191,6 +203,7 @@ function resolveRouteForTest(pathname: string, search = ''): string {
     sec === 'about' ||
     sec === 'contact' ||
     sec === 'privacy' ||
+    sec === 'terms' ||
     sec === 'write'
   ) {
     if (sec === 'journal') return 'blog';
@@ -271,6 +284,7 @@ async function runVerification() {
   assert.equal(resolveRouteForTest('/about'), 'about');
   assert.equal(resolveRouteForTest('/contact'), 'contact');
   assert.equal(resolveRouteForTest('/privacy'), 'privacy');
+  assert.equal(resolveRouteForTest('/terms'), 'terms');
   assert.equal(resolveRouteForTest('/'), 'blog');
 
   const redirectsContent = fs.readFileSync('public/_redirects', 'utf8');
@@ -294,6 +308,42 @@ async function runVerification() {
   assert.equal(
     sanitizePublicContactEmail('support@example.com'),
     'support@example.com'
+  );
+  assert.equal(
+    sanitizePublicContactEmail('getservices2024@gmail.com'),
+    'getservices2024@gmail.com'
+  );
+  const tg = normalizeTelegramContact('t.me/SMengistu');
+  assert.equal(tg.url, 'https://t.me/SMengistu');
+  assert.equal(tg.display, 't.me/SMengistu');
+  const serializedTier = serializePriceOption({
+    id: 'pro_bundle',
+    label: 'Pro Bundle',
+    priceCents: 12900,
+    compareAtCents: 15900,
+  });
+  const parsedTiers = parsePriceOptions([serializedTier]);
+  assert.equal(parsedTiers.length, 1);
+  assert.equal(parsedTiers[0].label, 'Pro Bundle');
+  assert.equal(parsedTiers[0].priceCents, 12900);
+  assert.match(formatCurrencyFromUsdCents(12900, 'USD'), /129\.00/);
+
+  // AdSense ID normalization, validation & ads.txt generation
+  assert.equal(
+    normalizeAdSensePublisherId('pub-1234567890123456'),
+    'ca-pub-1234567890123456'
+  );
+  assert.equal(
+    normalizeAdSensePublisherId('ca-pub-1234567890123456'),
+    'ca-pub-1234567890123456'
+  );
+  assert.equal(isValidAdSensePublisherId('ca-pub-1234567890123456'), true);
+  assert.equal(isValidAdSensePublisherId('ca-pub-invalid'), false);
+  assert.equal(normalizeAdSenseSlotId(' 9876543210 '), '9876543210');
+  assert.equal(normalizeAdSenseSlotId('bad-slot'), '');
+  assert.equal(
+    buildAdsTxtContent('ca-pub-1234567890123456'),
+    'google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n'
   );
 
   assert.equal(

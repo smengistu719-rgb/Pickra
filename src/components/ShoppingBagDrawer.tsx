@@ -14,7 +14,12 @@ import {
   X,
 } from 'lucide-react';
 import { useFirebaseApp } from '../context/FirebaseContext';
-import { formatPriceCents, triggerDigitalAssetDownload } from '../firebase';
+import { triggerDigitalAssetDownload } from '../firebase';
+import {
+  formatCurrencyFromUsdCents,
+  SUPPORTED_CURRENCIES,
+  SupportedCurrencyCode,
+} from '../utils/currency';
 import {
   CustomerPaymentMethod,
   DeliveredDigitalAsset,
@@ -78,6 +83,8 @@ export const ShoppingBagDrawer: React.FC<ShoppingBagDrawerProps> = ({
     profile,
     isCartOpen,
     setIsCartOpen,
+    currency,
+    setCurrency,
     cartItems,
     cartCount,
     cartSubtotalCents,
@@ -168,7 +175,23 @@ export const ShoppingBagDrawer: React.FC<ShoppingBagDrawerProps> = ({
   const resolvedCartLines = cartItems
     .map((item) => {
       const product = allAccessibleDirectProductsMap[item.productId];
-      return product ? { product, quantity: item.quantity } : null;
+      if (!product) return null;
+      const matchedOpt =
+        item.optionId && product.priceOptions
+          ? product.priceOptions.find((o) => o.id === item.optionId)
+          : undefined;
+      const unitPriceCents = matchedOpt
+        ? matchedOpt.priceCents
+        : typeof item.optionPriceCents === 'number' && item.optionPriceCents >= 100
+        ? item.optionPriceCents
+        : product.priceCents;
+      return {
+        product,
+        quantity: item.quantity,
+        optionId: item.optionId || '',
+        optionLabel: matchedOpt?.label || item.optionLabel || '',
+        unitPriceCents,
+      };
     })
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
@@ -299,14 +322,30 @@ export const ShoppingBagDrawer: React.FC<ShoppingBagDrawerProps> = ({
                 : `Shopping Bag (${cartCount})`}
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={handleClose}
-            aria-label="Close shopping bag"
-            className="p-2 text-stone-500 hover:text-stone-900 rounded-lg hover:bg-stone-100 transition-colors cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <select
+              aria-label="Select display currency"
+              value={currency}
+              onChange={(e) =>
+                setCurrency(e.target.value as SupportedCurrencyCode)
+              }
+              className="px-2 py-1.5 text-[11px] font-mono font-medium bg-[#FBF9F5] border border-stone-200 rounded-lg text-stone-700 focus:outline-none focus:border-[#9A3412] cursor-pointer"
+            >
+              {SUPPORTED_CURRENCIES.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.shortLabel}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={handleClose}
+              aria-label="Close shopping bag"
+              className="p-2 text-stone-500 hover:text-stone-900 rounded-lg hover:bg-stone-100 transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Body */}
@@ -362,7 +401,10 @@ export const ShoppingBagDrawer: React.FC<ShoppingBagDrawerProps> = ({
                   <div className="flex justify-between gap-4 pt-2 border-t border-stone-100 text-sm font-semibold text-stone-900">
                     <span>Total Paid</span>
                     <span className="font-mono tabular-nums">
-                      {formatPriceCents(confirmedOrder.totalCents)}
+                      {formatCurrencyFromUsdCents(
+                        confirmedOrder.totalCents,
+                        currency
+                      )}
                     </span>
                   </div>
                 </div>
@@ -534,7 +576,7 @@ export const ShoppingBagDrawer: React.FC<ShoppingBagDrawerProps> = ({
                       <span>
                         Add{' '}
                         <strong className="font-mono text-stone-900 tabular-nums">
-                          {formatPriceCents(
+                          {formatCurrencyFromUsdCents(
                             Math.max(
                               0,
                               siteConfig.freeShippingThresholdCents -
@@ -542,13 +584,15 @@ export const ShoppingBagDrawer: React.FC<ShoppingBagDrawerProps> = ({
                                   0,
                                   cartSubtotalCents - cartDiscountCents
                                 )
-                            )
+                            ),
+                            currency
                           )}
                         </strong>{' '}
                         more for complimentary tracked shipping (orders over{' '}
                         <span className="font-mono tabular-nums">
-                          {formatPriceCents(
-                            siteConfig.freeShippingThresholdCents
+                          {formatCurrencyFromUsdCents(
+                            siteConfig.freeShippingThresholdCents,
+                            currency
                           )}
                         </span>
                         ).
@@ -559,75 +603,102 @@ export const ShoppingBagDrawer: React.FC<ShoppingBagDrawerProps> = ({
 
               {/* Line Items */}
               <div className="divide-y divide-stone-200 bg-white border border-stone-200 rounded-xl px-4">
-                {resolvedCartLines.map(({ product, quantity }) => (
-                  <div
-                    key={product.id}
-                    className="py-4 flex items-start gap-3.5"
-                  >
-                    <div className="w-16 h-16 rounded-lg overflow-hidden bg-[#F3EFE8] shrink-0">
-                      <ResilientImage
-                        imageKey={product.imageKey}
-                        alt={product.title}
-                        fallbackLabel={product.sku}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="text-[11px] text-stone-500">
-                        {product.kind === 'digital'
-                          ? product.digitalFileType || 'Instant Digital'
-                          : 'Physical Edition'}{' '}
-                        · {product.sku}
+                {resolvedCartLines.map(
+                  ({ product, quantity, optionId, optionLabel, unitPriceCents }) => (
+                    <div
+                      key={`${product.id}::${optionId || 'base'}`}
+                      className="py-4 flex items-start gap-3.5"
+                    >
+                      <div className="w-16 h-16 rounded-lg overflow-hidden bg-[#F3EFE8] shrink-0">
+                        <ResilientImage
+                          imageKey={product.imageKey}
+                          alt={product.title}
+                          fallbackLabel={product.sku}
+                          className="w-full h-full object-cover"
+                        />
                       </div>
-                      <h4 className="mt-0.5 text-sm font-semibold text-stone-900 leading-snug line-clamp-2">
-                        {product.title}
-                      </h4>
 
-                      <div className="mt-2.5 flex items-center justify-between gap-2">
-                        <div className="inline-flex items-center border border-stone-200 rounded-lg bg-[#FBF9F5]">
-                          <button
-                            type="button"
-                            aria-label="Decrease quantity"
-                            onClick={() =>
-                              updateCartQuantity(product.id, quantity - 1)
-                            }
-                            className="p-1.5 text-stone-600 hover:text-stone-900 cursor-pointer"
-                          >
-                            <Minus className="w-3 h-3" />
-                          </button>
-                          <span className="px-2.5 font-mono text-xs font-medium text-stone-900 tabular-nums">
-                            {quantity}
-                          </span>
-                          <button
-                            type="button"
-                            aria-label="Increase quantity"
-                            onClick={() =>
-                              updateCartQuantity(product.id, quantity + 1)
-                            }
-                            className="p-1.5 text-stone-600 hover:text-stone-900 cursor-pointer"
-                          >
-                            <Plus className="w-3 h-3" />
-                          </button>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[11px] text-stone-500">
+                          {product.kind === 'digital'
+                            ? product.digitalFileType || 'Instant Digital'
+                            : 'Physical Edition'}{' '}
+                          · {product.sku}
                         </div>
+                        <h4 className="mt-0.5 text-sm font-semibold text-stone-900 leading-snug line-clamp-2">
+                          {product.title}
+                        </h4>
+                        {optionLabel && (
+                          <div className="mt-0.5 text-[11px] font-medium text-[#9A3412]">
+                            Option: {optionLabel} (
+                            <span className="font-mono tabular-nums">
+                              {formatCurrencyFromUsdCents(
+                                unitPriceCents,
+                                currency
+                              )}
+                            </span>
+                            )
+                          </div>
+                        )}
 
-                        <div className="flex items-center gap-3">
-                          <span className="font-mono text-xs font-semibold text-stone-900 tabular-nums">
-                            {formatPriceCents(product.priceCents * quantity)}
-                          </span>
-                          <button
-                            type="button"
-                            aria-label="Remove item"
-                            onClick={() => removeFromCart(product.id)}
-                            className="text-stone-400 hover:text-red-700 transition-colors cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                        <div className="mt-2.5 flex items-center justify-between gap-2">
+                          <div className="inline-flex items-center border border-stone-200 rounded-lg bg-[#FBF9F5]">
+                            <button
+                              type="button"
+                              aria-label="Decrease quantity"
+                              onClick={() =>
+                                updateCartQuantity(
+                                  product.id,
+                                  quantity - 1,
+                                  optionId
+                                )
+                              }
+                              className="p-1.5 text-stone-600 hover:text-stone-900 cursor-pointer"
+                            >
+                              <Minus className="w-3 h-3" />
+                            </button>
+                            <span className="px-2.5 font-mono text-xs font-medium text-stone-900 tabular-nums">
+                              {quantity}
+                            </span>
+                            <button
+                              type="button"
+                              aria-label="Increase quantity"
+                              onClick={() =>
+                                updateCartQuantity(
+                                  product.id,
+                                  quantity + 1,
+                                  optionId
+                                )
+                              }
+                              className="p-1.5 text-stone-600 hover:text-stone-900 cursor-pointer"
+                            >
+                              <Plus className="w-3 h-3" />
+                            </button>
+                          </div>
+
+                          <div className="flex items-center gap-3">
+                            <span className="font-mono text-xs font-semibold text-stone-900 tabular-nums">
+                              {formatCurrencyFromUsdCents(
+                                unitPriceCents * quantity,
+                                currency
+                              )}
+                            </span>
+                            <button
+                              type="button"
+                              aria-label="Remove item"
+                              onClick={() =>
+                                removeFromCart(product.id, optionId)
+                              }
+                              className="text-stone-400 hover:text-red-700 transition-colors cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  )
+                )}
               </div>
 
               {/* Marketing Promo / Coupon Engine */}
@@ -913,7 +984,7 @@ export const ShoppingBagDrawer: React.FC<ShoppingBagDrawerProps> = ({
               <div className="flex justify-between">
                 <span>Subtotal</span>
                 <span className="font-mono text-stone-900 tabular-nums">
-                  {formatPriceCents(cartSubtotalCents)}
+                  {formatCurrencyFromUsdCents(cartSubtotalCents, currency)}
                 </span>
               </div>
               {cartDiscountCents > 0 && appliedCampaign && (
@@ -923,7 +994,7 @@ export const ShoppingBagDrawer: React.FC<ShoppingBagDrawerProps> = ({
                     {appliedCampaign.discountPercent}%)
                   </span>
                   <span className="font-mono tabular-nums">
-                    −{formatPriceCents(cartDiscountCents)}
+                    −{formatCurrencyFromUsdCents(cartDiscountCents, currency)}
                   </span>
                 </div>
               )}
@@ -936,15 +1007,24 @@ export const ShoppingBagDrawer: React.FC<ShoppingBagDrawerProps> = ({
                 <span className="font-mono text-stone-900 tabular-nums">
                   {cartShippingCents === 0
                     ? 'Free'
-                    : formatPriceCents(cartShippingCents)}
+                    : formatCurrencyFromUsdCents(cartShippingCents, currency)}
                 </span>
               </div>
               <div className="pt-2 border-t border-stone-200 flex justify-between text-sm font-semibold text-stone-900">
                 <span>Total</span>
                 <span className="font-mono text-base tabular-nums">
-                  {formatPriceCents(cartTotalCents)}
+                  {formatCurrencyFromUsdCents(cartTotalCents, currency)}
                 </span>
               </div>
+              {currency !== 'USD' && (
+                <div className="text-[11px] text-stone-500">
+                  Displayed in {currency} (base USD settlement:{' '}
+                  <span className="font-mono tabular-nums">
+                    {formatCurrencyFromUsdCents(cartTotalCents, 'USD')}
+                  </span>
+                  ).
+                </div>
+              )}
             </div>
 
             {step === 'bag' ? (
@@ -955,8 +1035,9 @@ export const ShoppingBagDrawer: React.FC<ShoppingBagDrawerProps> = ({
                 className="w-full py-3 px-4 text-xs font-semibold text-white bg-[#1C1917] hover:bg-[#9A3412] disabled:bg-stone-300 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
               >
                 {siteConfig.storeCheckoutEnabled
-                  ? `Proceed to Direct Checkout · ${formatPriceCents(
-                      cartTotalCents
+                  ? `Proceed to Direct Checkout · ${formatCurrencyFromUsdCents(
+                      cartTotalCents,
+                      currency
                     )}`
                   : 'Direct Checkout Temporarily Paused'}
               </button>
@@ -971,8 +1052,9 @@ export const ShoppingBagDrawer: React.FC<ShoppingBagDrawerProps> = ({
                   ? 'Direct Checkout Paused'
                   : submitting
                   ? 'Placing Direct Order...'
-                  : `Complete Direct Purchase · ${formatPriceCents(
-                      cartTotalCents
+                  : `Complete Direct Purchase · ${formatCurrencyFromUsdCents(
+                      cartTotalCents,
+                      currency
                     )}`}
               </button>
             )}

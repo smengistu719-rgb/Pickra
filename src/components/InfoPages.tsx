@@ -4,13 +4,16 @@ import {
   BookOpen,
   Briefcase,
   Check,
+  Cookie,
   Edit3,
+  FileText,
   Link2,
   Lock,
   Mail,
   MapPin,
   MessageSquare,
   Phone,
+  Scale,
   Send,
   ShieldCheck,
   ShoppingBag,
@@ -21,6 +24,7 @@ import {
   DEFAULT_CONTACT_EMAIL,
   DEFAULT_CONTACT_LOCATION,
   DEFAULT_CONTACT_PHONE,
+  DEFAULT_CONTACT_TELEGRAM,
   DEFAULT_PRIVACY_POLICY_SUMMARY,
   sanitizePublicContactEmail,
   useFirebaseApp,
@@ -33,6 +37,7 @@ import {
 } from '../types';
 import { EditableSectionHeader } from './EditableSectionHeader';
 import { StoreSubView } from './DirectStorefront';
+import { normalizeTelegramContact } from '../utils/productContact';
 
 interface AboutUsPageProps {
   canAccessCreatorAdmin: boolean;
@@ -396,13 +401,42 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({
             Reach the Pickras desk directly or review our full Privacy, Data Protection &amp; Private Issues policy.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {(() => {
+            const aboutEmail =
+              sanitizePublicContactEmail(
+                siteConfig.contactEmail || DEFAULT_CONTACT_EMAIL
+              ) || DEFAULT_CONTACT_EMAIL;
+            const aboutTelegram = normalizeTelegramContact(
+              siteConfig.contactTelegram || DEFAULT_CONTACT_TELEGRAM
+            );
+            return (
+              <>
+                <a
+                  href={`mailto:${aboutEmail}`}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-white bg-[#1C1917] hover:bg-[#9A3412] rounded-lg transition-colors whitespace-nowrap"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>{aboutEmail}</span>
+                </a>
+                <a
+                  href={aboutTelegram.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-lg transition-colors whitespace-nowrap"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>{aboutTelegram.display}</span>
+                </a>
+              </>
+            );
+          })()}
           <button
             type="button"
             onClick={() => onOpenContactWithCategory('general')}
-            className="px-4 py-2.5 text-xs font-semibold text-white bg-[#1C1917] hover:bg-[#9A3412] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            className="px-4 py-2.5 text-xs font-medium text-stone-800 bg-[#FBF9F5] border border-stone-300 hover:border-[#9A3412] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
           >
-            Contact Us
+            Contact Form
           </button>
           <button
             type="button"
@@ -461,6 +495,9 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
   const [emailDraft, setEmailDraft] = useState(
     siteConfig.contactEmail || DEFAULT_CONTACT_EMAIL
   );
+  const [telegramDraft, setTelegramDraft] = useState(
+    siteConfig.contactTelegram || DEFAULT_CONTACT_TELEGRAM
+  );
   const [phoneDraft, setPhoneDraft] = useState(
     siteConfig.contactPhone ?? DEFAULT_CONTACT_PHONE
   );
@@ -487,10 +524,12 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
 
   useEffect(() => {
     setEmailDraft(siteConfig.contactEmail || DEFAULT_CONTACT_EMAIL);
+    setTelegramDraft(siteConfig.contactTelegram || DEFAULT_CONTACT_TELEGRAM);
     setPhoneDraft(siteConfig.contactPhone ?? DEFAULT_CONTACT_PHONE);
     setLocationDraft(siteConfig.contactLocation ?? DEFAULT_CONTACT_LOCATION);
   }, [
     siteConfig.contactEmail,
+    siteConfig.contactTelegram,
     siteConfig.contactPhone,
     siteConfig.contactLocation,
   ]);
@@ -550,6 +589,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
         showStarterSeeds: siteConfig.showStarterSeeds,
         hiddenSeedIds: siteConfig.hiddenSeedIds,
         contactEmail: emailDraft,
+        contactTelegram: telegramDraft,
         contactPhone: phoneDraft,
         contactLocation: locationDraft,
       });
@@ -564,8 +604,12 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
     }
   }
 
-  const displayEmail = sanitizePublicContactEmail(
-    siteConfig.contactEmail || DEFAULT_CONTACT_EMAIL
+  const displayEmail =
+    sanitizePublicContactEmail(
+      siteConfig.contactEmail || DEFAULT_CONTACT_EMAIL
+    ) || DEFAULT_CONTACT_EMAIL;
+  const telegramContact = normalizeTelegramContact(
+    siteConfig.contactTelegram || DEFAULT_CONTACT_TELEGRAM
   );
   const displayPhone = siteConfig.contactPhone ?? DEFAULT_CONTACT_PHONE;
   const displayLocation =
@@ -624,14 +668,27 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
               >
                 <div>
                   <label className="block text-xs font-medium text-stone-700 mb-1">
-                    Optional Public Support Alias (Leave blank to keep owner email private)
+                    Public Support Email (Owner login stays private)
                   </label>
                   <input
                     type="email"
                     maxLength={254}
                     value={emailDraft}
                     onChange={(e) => setEmailDraft(e.target.value)}
-                    placeholder="Optional public alias (e.g., support@yourdomain.com)"
+                    placeholder="getservices2024@gmail.com"
+                    className="w-full px-3 py-2 text-xs font-mono bg-[#FBF9F5] border border-stone-300 rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-stone-700 mb-1">
+                    Telegram Channel / Contact
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={120}
+                    value={telegramDraft}
+                    onChange={(e) => setTelegramDraft(e.target.value)}
+                    placeholder="t.me/SMengistu"
                     className="w-full px-3 py-2 text-xs font-mono bg-[#FBF9F5] border border-stone-300 rounded-lg"
                   />
                 </div>
@@ -684,29 +741,42 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
                   </div>
                 )}
 
-                <div className="flex items-start gap-3">
-                  <Mail className="w-4 h-4 text-[#9A3412] mt-0.5 shrink-0" />
-                  <div>
-                    <div className="font-semibold text-stone-900">
-                      Editorial, Store &amp; Privacy Channel
-                    </div>
-                    {displayEmail ? (
-                      <a
-                        href={`mailto:${displayEmail}`}
-                        className="mt-0.5 inline-block font-mono text-stone-700 hover:text-[#9A3412] underline underline-offset-4 break-all"
-                      >
-                        {displayEmail}
-                      </a>
-                    ) : (
-                      <div className="mt-0.5 text-stone-600">
-                        Confidential Encrypted Dispatch Form (Direct to Desk)
-                      </div>
-                    )}
+                <div className="space-y-2.5">
+                  <div className="font-semibold text-stone-900">
+                    Direct Clickable Contact Buttons
+                  </div>
+                  <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5">
+                    <a
+                      href={`mailto:${displayEmail}`}
+                      className="inline-flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-semibold text-white bg-[#1C1917] hover:bg-[#9A3412] rounded-lg transition-colors"
+                    >
+                      <span className="inline-flex items-center gap-2 min-w-0">
+                        <Mail className="w-4 h-4 shrink-0" />
+                        <span className="truncate font-mono">{displayEmail}</span>
+                      </span>
+                      <span className="text-[11px] font-medium opacity-80 shrink-0">
+                        Email Us →
+                      </span>
+                    </a>
+                    <a
+                      href={telegramContact.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-lg transition-colors"
+                    >
+                      <span className="inline-flex items-center gap-2 min-w-0">
+                        <Send className="w-4 h-4 shrink-0" />
+                        <span className="truncate font-mono">{telegramContact.display}</span>
+                      </span>
+                      <span className="text-[11px] font-medium opacity-85 shrink-0">
+                        Telegram →
+                      </span>
+                    </a>
                   </div>
                 </div>
 
                 {displayPhone && (
-                  <div className="flex items-start gap-3">
+                  <div className="flex items-start gap-3 pt-1">
                     <Phone className="w-4 h-4 text-[#9A3412] mt-0.5 shrink-0" />
                     <div>
                       <div className="font-semibold text-stone-900">
@@ -999,11 +1069,15 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({
 interface PrivacyAndLegalPageProps {
   canAccessCreatorAdmin: boolean;
   onOpenContactWithCategory: (category: ContactIssueCategory) => void;
+  onOpenTerms?: () => void;
+  onOpenCookieSettings?: () => void;
 }
 
 export const PrivacyAndLegalPage: React.FC<PrivacyAndLegalPageProps> = ({
   canAccessCreatorAdmin,
   onOpenContactWithCategory,
+  onOpenTerms,
+  onOpenCookieSettings,
 }) => {
   const {
     siteConfig,
@@ -1255,14 +1329,80 @@ export const PrivacyAndLegalPage: React.FC<PrivacyAndLegalPageProps> = ({
 
         <div className="bg-white border border-stone-200/90 rounded-2xl p-6 space-y-2.5">
           <div className="text-xs font-medium text-[#9A3412]">
-            06. Local Storage, Data Rights &amp; Private Issues
+            06. Local Storage, Functional Persistence &amp; Consent
           </div>
           <h3 className="font-serif text-lg font-medium text-stone-900">
-            Access, Correction, Deletion &amp; Confidential Escalation
+            Essential Browser Storage &amp; Consent Controls
           </h3>
           <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-            Pickras uses browser local storage strictly for functional shopping-bag persistence, promo codes, and guest order receipts on your device—never for third-party behavioral ad tracking. You may request account deletion, order PII removal, copyright review, or confidential escalation at any time.
+            Pickras uses browser local storage for functional shopping-bag persistence, currency formatting, promo codes, and guest order receipts on your device. You control optional analytics and advertising cookie preferences at any time.
           </p>
+          {onOpenCookieSettings && (
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={onOpenCookieSettings}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9A3412] hover:text-stone-900 underline underline-offset-4 cursor-pointer"
+              >
+                <Cookie className="w-3.5 h-3.5" />
+                <span>Manage Cookie Consent Preferences</span>
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className="bg-white border border-stone-200/90 rounded-2xl p-6 space-y-2.5">
+          <div className="text-xs font-medium text-[#9A3412]">
+            07. Google AdSense &amp; Third-Party Ad Cookies
+          </div>
+          <h3 className="font-serif text-lg font-medium text-stone-900">
+            Advertising Cookies &amp; Personalized Ad Opt-Out
+          </h3>
+          <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+            Third-party vendors, including Google, use cookies (such as Google AdSense and DoubleClick cookies) to serve ads based on a user&apos;s prior visits to Pickras or other websites. Google&apos;s use of advertising cookies enables it and its partners to serve ads based on your visits across the internet. You may opt out of personalized advertising by visiting{' '}
+            <a
+              href="https://www.google.com/settings/ads"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#9A3412] hover:underline"
+            >
+              Google Ads Settings
+            </a>{' '}
+            or{' '}
+            <a
+              href="https://www.aboutads.info/choices/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#9A3412] hover:underline"
+            >
+              AboutAds.info Choices
+            </a>
+            .
+          </p>
+        </div>
+
+        <div className="bg-white border border-stone-200/90 rounded-2xl p-6 space-y-2.5">
+          <div className="text-xs font-medium text-[#9A3412]">
+            08. GDPR, CCPA &amp; International Privacy Rights
+          </div>
+          <h3 className="font-serif text-lg font-medium text-stone-900">
+            Access, Correction, Deletion &amp; Legal Transparency
+          </h3>
+          <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+            Visitors in the EEA, UK, California (CCPA/CPRA), and worldwide may request access to, correction of, or deletion of personal inquiry/order data, or withdraw cookie consent at any time. Pickras does not sell personal contact lists to data brokers.
+          </p>
+          {onOpenTerms && (
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={onOpenTerms}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9A3412] hover:text-stone-900 underline underline-offset-4 cursor-pointer"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>Read Terms of Service &amp; Disclosures</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -1286,6 +1426,195 @@ export const PrivacyAndLegalPage: React.FC<PrivacyAndLegalPageProps> = ({
         >
           Open Private Issue Form →
         </button>
+      </div>
+    </section>
+  );
+};
+
+interface TermsAndDisclaimerPageProps {
+  canAccessCreatorAdmin: boolean;
+  onNavigateSection: (
+    section: ActiveSection,
+    storeSubView?: StoreSubView
+  ) => void;
+  onOpenContactWithCategory: (category: ContactIssueCategory) => void;
+  onOpenCookieSettings?: () => void;
+}
+
+export const TermsAndDisclaimerPage: React.FC<TermsAndDisclaimerPageProps> = ({
+  canAccessCreatorAdmin,
+  onNavigateSection,
+  onOpenContactWithCategory,
+  onOpenCookieSettings,
+}) => {
+  const {
+    siteConfig,
+    sectionHeaders,
+    saveSectionHeader,
+    resetSectionHeader,
+  } = useFirebaseApp();
+
+  const publicEmail =
+    sanitizePublicContactEmail(
+      siteConfig.contactEmail || DEFAULT_CONTACT_EMAIL
+    ) || DEFAULT_CONTACT_EMAIL;
+  const telegramContact = normalizeTelegramContact(
+    siteConfig.contactTelegram || DEFAULT_CONTACT_TELEGRAM
+  );
+
+  return (
+    <section className="max-w-[1120px] mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-10">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-stone-200/90">
+        <EditableSectionHeader
+          copy={sectionHeaders.termsMasthead}
+          onSave={(nextCopy) => saveSectionHeader('termsMasthead', nextCopy)}
+          onReset={() => resetSectionHeader('termsMasthead')}
+          level="h1"
+          className="max-w-3xl"
+          canEdit={canAccessCreatorAdmin}
+        />
+
+        <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-auto shrink-0">
+          <button
+            type="button"
+            onClick={() => onNavigateSection('privacy')}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-stone-900 bg-white border border-stone-300 hover:border-[#9A3412] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <Lock className="w-3.5 h-3.5 text-[#9A3412]" />
+            <span>Privacy &amp; Ad Cookie Policy</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onOpenContactWithCategory('general')}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#1C1917] hover:bg-[#9A3412] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <Scale className="w-3.5 h-3.5" />
+            <span>Legal &amp; Support Desk</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="bg-white border border-stone-200/90 rounded-2xl p-6 space-y-2.5">
+          <div className="text-xs font-medium text-[#9A3412]">
+            01. Acceptance of Terms
+          </div>
+          <h2 className="font-serif text-lg font-medium text-stone-900">
+            Platform Use &amp; Eligibility
+          </h2>
+          <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+            By accessing or using Pickras—including the Editorial Blog, Pickras Store, Product Affiliate directory, and Service Affiliate directory—you agree to comply with these Terms of Service and all applicable laws. If you do not agree with any section of these terms, please discontinue use of the site.
+          </p>
+        </div>
+
+        <div className="bg-white border border-stone-200/90 rounded-2xl p-6 space-y-2.5">
+          <div className="text-xs font-medium text-[#9A3412]">
+            02. Editorial Standards &amp; Independence
+          </div>
+          <h2 className="font-serif text-lg font-medium text-stone-900">
+            Original Journalism &amp; Content Quality
+          </h2>
+          <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+            Pickras publishes original long-form guides, technical workflows, field notes, and product evaluations written for practical reader value. Editorial articles are created independently and are never sold as unverified paid placements; any affiliate or sponsored relationship is clearly labeled.
+          </p>
+        </div>
+
+        <div className="bg-white border border-stone-200/90 rounded-2xl p-6 space-y-2.5">
+          <div className="text-xs font-medium text-[#9A3412]">
+            03. Advertising &amp; FTC Affiliate Disclosure
+          </div>
+          <h2 className="font-serif text-lg font-medium text-stone-900">
+            Transparent Monetization &amp; Ad Labeling
+          </h2>
+          <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+            {siteConfig.defaultDisclosureText} Display advertising served through Google AdSense is clearly separated from editorial copy and labeled &ldquo;Advertisement&rdquo;. External purchases made on Amazon, Digistore24, Fiverr, Upwork, or partner sites are governed by each merchant&apos;s respective terms and warranty policies.
+          </p>
+        </div>
+
+        <div className="bg-white border border-stone-200/90 rounded-2xl p-6 space-y-2.5">
+          <div className="text-xs font-medium text-[#9A3412]">
+            04. Pickras Store &amp; Digital Licensing
+          </div>
+          <h2 className="font-serif text-lg font-medium text-stone-900">
+            Direct Orders, Fulfillment &amp; Refunds
+          </h2>
+          <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+            Direct Store purchases support both guest and authenticated checkout. Digital files unlocked through the Pickras Digital Vault are licensed strictly to the purchasing customer for personal or single-team use unless an agency/commercial tier is explicitly purchased. Physical goods ship with tracking details noted on the order receipt.
+          </p>
+        </div>
+
+        <div className="bg-white border border-stone-200/90 rounded-2xl p-6 space-y-2.5">
+          <div className="text-xs font-medium text-[#9A3412]">
+            05. Creator Sellers &amp; Prohibited Content
+          </div>
+          <h2 className="font-serif text-lg font-medium text-stone-900">
+            Moderation, Safety &amp; Zero Abuse Policy
+          </h2>
+          <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+            Verified sellers publishing in the Pickras Store undergo administrator moderation prior to public listing. Misleading claims, counterfeit goods, adult or illegal content, malware executables, automated scraping, or attempts to manipulate ad impressions and clicks are strictly prohibited and result in immediate account suspension.
+          </p>
+        </div>
+
+        <div className="bg-white border border-stone-200/90 rounded-2xl p-6 space-y-2.5">
+          <div className="text-xs font-medium text-[#9A3412]">
+            06. Copyright, DMCA &amp; Contact Resolution
+          </div>
+          <h2 className="font-serif text-lg font-medium text-stone-900">
+            Intellectual Property &amp; Takedown Requests
+          </h2>
+          <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+            All original articles, layouts, and studio trademarks belong to Pickras or their respective creators. To report a copyright concern, dispute a listing, or request a legal correction, contact us directly at{' '}
+            <a
+              href={`mailto:${publicEmail}`}
+              className="font-semibold text-[#9A3412] hover:underline"
+            >
+              {publicEmail}
+            </a>{' '}
+            or{' '}
+            <a
+              href={telegramContact.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-sky-700 hover:underline"
+            >
+              {telegramContact.display}
+            </a>
+            .
+          </p>
+        </div>
+      </div>
+
+      <div className="bg-[#F5F2EB] border border-stone-200/90 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        <div className="space-y-1 max-w-2xl">
+          <div className="text-xs font-semibold text-[#9A3412]">
+            Policy Updates &amp; Cookie Consent Controls
+          </div>
+          <h3 className="font-serif text-xl font-medium text-stone-900">
+            Last Updated: December 2026 · Questions or Cookie Preferences?
+          </h3>
+          <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+            We update these Terms &amp; Disclosures whenever platform modules or compliance laws evolve. You can review your cookie choices or contact our support desk directly below.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {onOpenCookieSettings && (
+            <button
+              type="button"
+              onClick={onOpenCookieSettings}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-stone-900 bg-white border border-stone-300 hover:border-[#9A3412] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Cookie className="w-3.5 h-3.5 text-[#9A3412]" />
+              <span>Cookie Settings</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => onOpenContactWithCategory('general')}
+            className="px-5 py-2.5 text-xs font-semibold text-white bg-[#1C1917] hover:bg-[#9A3412] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+          >
+            Contact Support Desk →
+          </button>
+        </div>
       </div>
     </section>
   );

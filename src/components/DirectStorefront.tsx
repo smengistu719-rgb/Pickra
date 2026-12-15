@@ -29,6 +29,14 @@ import {
 } from 'lucide-react';
 import { buildProductContactAction } from '../utils/productContact';
 import {
+  formatCurrencyFromUsdCents,
+  matchesUsdPriceRangeBounds,
+  PRICE_RANGE_OPTIONS,
+  PriceRangeFilterKey,
+  SUPPORTED_CURRENCIES,
+  SupportedCurrencyCode,
+} from '../utils/currency';
+import {
   CampaignDraftInput,
   DirectProductDraftInput,
   useFirebaseApp,
@@ -45,9 +53,11 @@ import {
   DirectProduct,
   DirectProductKind,
   formatPayoutSummary,
+  getProductEffectivePriceRange,
   MarketingCampaign,
   OrderFulfillmentStatus,
   parsePayoutAccounts,
+  ProductPriceOption,
   PublishStatus,
   SavedPayoutAccount,
   SELLER_PAYOUT_METHOD_OPTIONS,
@@ -152,6 +162,8 @@ export const DirectStorefront: React.FC<DirectStorefrontProps> = ({
     removeLocalPurchaseRecord,
     deleteDirectOrder,
     siteConfig,
+    currency,
+    setCurrency,
     recordProductView,
   } = useFirebaseApp();
 
@@ -160,6 +172,7 @@ export const DirectStorefront: React.FC<DirectStorefrontProps> = ({
     'all'
   );
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
+  const [priceFilter, setPriceFilter] = useState<PriceRangeFilterKey>('all');
   const [sortBy, setSortBy] = useState<
     'featured' | 'newest' | 'price_asc' | 'price_desc' | 'title_asc'
   >('featured');
@@ -176,6 +189,7 @@ export const DirectStorefront: React.FC<DirectStorefrontProps> = ({
   const [selectedProduct, setSelectedProduct] = useState<DirectProduct | null>(
     null
   );
+  const [detailOptionId, setDetailOptionId] = useState<string>('');
   const [detailQty, setDetailQty] = useState(1);
   const [busyCancelId, setBusyCancelId] = useState<string | null>(null);
 
@@ -236,6 +250,9 @@ export const DirectStorefront: React.FC<DirectStorefrontProps> = ({
   const [prodContactTelegram, setProdContactTelegram] = useState('');
   const [prodContactWhatsApp, setProdContactWhatsApp] = useState('');
   const [prodContactEmail, setProdContactEmail] = useState('');
+  const [prodPriceOptions, setProdPriceOptions] = useState<
+    Array<{ id: string; label: string; priceUsd: string; compareUsd: string }>
+  >([]);
   const [savingProduct, setSavingProduct] = useState(false);
 
   // Promo Campaign Add / Edit Modal (for Website Owner directly on Store page)
@@ -315,6 +332,18 @@ export const DirectStorefront: React.FC<DirectStorefrontProps> = ({
       if (categoryFilter !== 'All' && prod.category !== categoryFilter) {
         return false;
       }
+      if (priceFilter !== 'all') {
+        const range = getProductEffectivePriceRange(prod);
+        if (
+          !matchesUsdPriceRangeBounds(
+            range.minCents,
+            range.maxCents,
+            priceFilter
+          )
+        ) {
+          return false;
+        }
+      }
       if (!q) return true;
       return (
         prod.title.toLowerCase().includes(q) ||
@@ -329,10 +358,14 @@ export const DirectStorefront: React.FC<DirectStorefrontProps> = ({
     const sorted = [...matched];
     sorted.sort((a, b) => {
       if (sortBy === 'price_asc') {
-        return a.priceCents - b.priceCents || b.updatedAtMs - a.updatedAtMs;
+        const ra = getProductEffectivePriceRange(a).minCents;
+        const rb = getProductEffectivePriceRange(b).minCents;
+        return ra - rb || b.updatedAtMs - a.updatedAtMs;
       }
       if (sortBy === 'price_desc') {
-        return b.priceCents - a.priceCents || b.updatedAtMs - a.updatedAtMs;
+        const ra = getProductEffectivePriceRange(a).maxCents;
+        const rb = getProductEffectivePriceRange(b).maxCents;
+        return rb - ra || b.updatedAtMs - a.updatedAtMs;
       }
       if (sortBy === 'title_asc') {
         return a.title.localeCompare(b.title);
@@ -350,6 +383,7 @@ export const DirectStorefront: React.FC<DirectStorefrontProps> = ({
     publishedDirectProducts,
     kindFilter,
     categoryFilter,
+    priceFilter,
     searchQuery,
     sortBy,
   ]);
@@ -431,6 +465,7 @@ export const DirectStorefront: React.FC<DirectStorefrontProps> = ({
     setProdContactTelegram('');
     setProdContactWhatsApp('');
     setProdContactEmail('');
+    setProdPriceOptions([]);
     setIsProductModalOpen(true);
   }
 
@@ -476,6 +511,17 @@ export const DirectStorefront: React.FC<DirectStorefrontProps> = ({
     setProdContactTelegram(prod.contactTelegram || '');
     setProdContactWhatsApp(prod.contactWhatsApp || '');
     setProdContactEmail(prod.contactEmail || '');
+    setProdPriceOptions(
+      (prod.priceOptions || []).map((opt) => ({
+        id: opt.id,
+        label: opt.label,
+        priceUsd: (opt.priceCents / 100).toFixed(2),
+        compareUsd:
+          opt.compareAtCents && opt.compareAtCents > 0
+            ? (opt.compareAtCents / 100).toFixed(2)
+            : '',
+      }))
+    );
     setIsProductModalOpen(true);
 
     if (
@@ -568,6 +614,29 @@ export const DirectStorefront: React.FC<DirectStorefrontProps> = ({
         .filter(Boolean)
         .slice(0, 4);
 
+      const parsedPriceOptions: ProductPriceOption[] = [];
+      for (let i = 0; i < prodPriceOptions.length && parsedPriceOptions.length < 6; i++) {
+        const row = prodPriceOptions[i];
+        const label = row.label.trim();
+        if (!label) continue;
+        const pUsd = Number.parseFloat(row.priceUsd);
+        if (!Number.isFinite(pUsd) || pUsd < 1) {
+          throw new Error(`Price option "${label}" must be at least $1.00 USD.`);
+        }
+        const cUsd = row.compareUsd.trim()
+          ? Number.parseFloat(row.compareUsd)
+          : 0;
+        parsedPriceOptions.push({
+          id:
+            row.id.trim() ||
+            `opt_${i + 1}_${label.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 18)}`,
+          label: label.slice(0, 60),
+          priceCents: Math.round(pUsd * 100),
+          compareAtCents:
+            Number.isFinite(cUsd) && cUsd > 0 ? Math.round(cUsd * 100) : 0,
+        });
+      }
+
       const input: DirectProductDraftInput = {
         id: editingProductId,
         title: prodTitle,
@@ -598,6 +667,7 @@ export const DirectStorefront: React.FC<DirectStorefrontProps> = ({
         contactTelegram: prodContactTelegram.trim(),
         contactWhatsApp: prodContactWhatsApp.trim(),
         contactEmail: prodContactEmail.trim(),
+        priceOptions: parsedPriceOptions,
       };
 
       await saveDirectProduct(input);
@@ -1023,7 +1093,9 @@ export const DirectStorefront: React.FC<DirectStorefrontProps> = ({
             <ShoppingBag className="w-3.5 h-3.5" />
             <span>
               Bag ({cartCount})
-              {cartCount > 0 ? ` · ${formatPriceCents(cartTotalCents)}` : ''}
+              {cartCount > 0
+                ? ` · ${formatCurrencyFromUsdCents(cartTotalCents, currency)}`
+                : ''}
             </span>
           </button>
         </div>
@@ -1322,6 +1394,36 @@ export const DirectStorefront: React.FC<DirectStorefrontProps> = ({
                   <option value="title_asc">Sort: Name A–Z</option>
                 </select>
               </div>
+
+              <select
+                aria-label="Filter store products by price range"
+                value={priceFilter}
+                onChange={(e) =>
+                  setPriceFilter(e.target.value as PriceRangeFilterKey)
+                }
+                className="px-3 py-2 text-xs font-medium bg-white border border-stone-200 rounded-lg text-stone-700 focus:outline-none focus:border-[#9A3412] cursor-pointer"
+              >
+                {PRICE_RANGE_OPTIONS.map((opt) => (
+                  <option key={opt.key} value={opt.key}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                aria-label="Select display currency"
+                value={currency}
+                onChange={(e) =>
+                  setCurrency(e.target.value as SupportedCurrencyCode)
+                }
+                className="px-3 py-2 text-xs font-mono font-medium bg-[#F3EFE8] border border-stone-200 rounded-lg text-stone-800 focus:outline-none focus:border-[#9A3412] cursor-pointer"
+              >
+                {SUPPORTED_CURRENCIES.map((cur) => (
+                  <option key={cur.code} value={cur.code}>
+                    {cur.code} ({cur.symbol})
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="relative w-full lg:w-72">
@@ -1431,6 +1533,7 @@ export const DirectStorefront: React.FC<DirectStorefrontProps> = ({
                 onClick={() => {
                   setKindFilter('all');
                   setCategoryFilter('All');
+                  setPriceFilter('all');
                   setSortBy('featured');
                   setSearchQuery('');
                 }}
@@ -1450,6 +1553,7 @@ export const DirectStorefront: React.FC<DirectStorefrontProps> = ({
                     onInspectProduct={(p) => {
                       recordProductView(p);
                       setSelectedProduct(p);
+                      setDetailOptionId(p.priceOptions?.[0]?.id || '');
                       setDetailQty(1);
                     }}
                     onChangeImage={
@@ -2880,17 +2984,85 @@ export const DirectStorefront: React.FC<DirectStorefrontProps> = ({
                   {selectedProduct.title}
                 </h2>
 
-                <div className="flex items-baseline gap-2.5">
-                  <span className="font-mono text-xl font-semibold text-stone-900 tabular-nums">
-                    {formatPriceCents(selectedProduct.priceCents)}
-                  </span>
-                  {selectedProduct.compareAtCents >
-                    selectedProduct.priceCents && (
-                    <span className="font-mono text-sm text-stone-400 line-through tabular-nums">
-                      {formatPriceCents(selectedProduct.compareAtCents)}
-                    </span>
-                  )}
-                </div>
+                {(() => {
+                  const detailOptions =
+                    selectedProduct.priceOptions &&
+                    selectedProduct.priceOptions.length > 0
+                      ? selectedProduct.priceOptions
+                      : [];
+                  const activeOption =
+                    detailOptions.find((o) => o.id === detailOptionId) ||
+                    detailOptions[0];
+                  const activePriceCents = activeOption
+                    ? activeOption.priceCents
+                    : selectedProduct.priceCents;
+                  const activeCompareCents = activeOption
+                    ? activeOption.compareAtCents || 0
+                    : selectedProduct.compareAtCents;
+
+                  return (
+                    <>
+                      <div className="flex items-baseline gap-2.5 flex-wrap">
+                        <span className="font-mono text-xl font-semibold text-stone-900 tabular-nums">
+                          {formatCurrencyFromUsdCents(
+                            activePriceCents,
+                            currency
+                          )}
+                        </span>
+                        {activeCompareCents > activePriceCents && (
+                          <span className="font-mono text-sm text-stone-400 line-through tabular-nums">
+                            {formatCurrencyFromUsdCents(
+                              activeCompareCents,
+                              currency
+                            )}
+                          </span>
+                        )}
+                        {activeOption && (
+                          <span className="text-xs font-medium text-[#9A3412]">
+                            · {activeOption.label}
+                          </span>
+                        )}
+                      </div>
+
+                      {detailOptions.length > 0 && (
+                        <div className="space-y-2 pt-1">
+                          <div className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
+                            Select Price Option / Tier
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {detailOptions.map((opt) => {
+                              const isSelected = activeOption?.id === opt.id;
+                              return (
+                                <button
+                                  key={opt.id}
+                                  type="button"
+                                  onClick={() => setDetailOptionId(opt.id)}
+                                  className={`px-3 py-2 text-left rounded-lg border transition-colors cursor-pointer ${
+                                    isSelected
+                                      ? 'bg-[#9A3412]/10 border-[#9A3412] text-stone-900'
+                                      : 'bg-white border-stone-200 text-stone-700 hover:border-stone-400'
+                                  }`}
+                                >
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="text-xs font-medium truncate">
+                                      {opt.label}
+                                    </span>
+                                    <span className="font-mono text-xs font-semibold tabular-nums shrink-0 text-stone-900">
+                                      {formatCurrencyFromUsdCents(
+                                        opt.priceCents,
+                                        currency
+                                      )}
+                                    </span>
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
 
                 <p className="text-sm text-stone-600 leading-relaxed whitespace-pre-line">
                   <InlineFormattedText text={selectedProduct.summary} />
@@ -2931,7 +3103,22 @@ export const DirectStorefront: React.FC<DirectStorefrontProps> = ({
                 </div>
 
                 {(() => {
-                  const detailContact = buildProductContactAction(selectedProduct);
+                  const detailOptions =
+                    selectedProduct.priceOptions &&
+                    selectedProduct.priceOptions.length > 0
+                      ? selectedProduct.priceOptions
+                      : [];
+                  const activeOption =
+                    detailOptions.find((o) => o.id === detailOptionId) ||
+                    detailOptions[0];
+                  const activePriceCents = activeOption
+                    ? activeOption.priceCents
+                    : selectedProduct.priceCents;
+
+                  const detailContact = buildProductContactAction(
+                    selectedProduct,
+                    activeOption
+                  );
                   if (detailContact) {
                     return (
                       <div className="space-y-3 pt-2">
@@ -3005,7 +3192,12 @@ export const DirectStorefront: React.FC<DirectStorefrontProps> = ({
                         type="button"
                         disabled={selectedProduct.stockCount <= 0}
                         onClick={() => {
-                          addToCart(selectedProduct.id, detailQty, true);
+                          addToCart(
+                            selectedProduct.id,
+                            detailQty,
+                            true,
+                            activeOption
+                          );
                           setSelectedProduct(null);
                         }}
                         className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-stone-900 bg-[#F3EFE8] hover:bg-stone-200 disabled:bg-stone-200 disabled:text-stone-400 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
@@ -3023,7 +3215,11 @@ export const DirectStorefront: React.FC<DirectStorefrontProps> = ({
                           type="button"
                           disabled={selectedProduct.stockCount <= 0}
                           onClick={() => {
-                            buyNowProduct(selectedProduct.id, detailQty);
+                            buyNowProduct(
+                              selectedProduct.id,
+                              detailQty,
+                              activeOption
+                            );
                             setSelectedProduct(null);
                           }}
                           className="flex-1 inline-flex items-center justify-center gap-1.5 px-5 py-2.5 text-xs font-semibold text-white bg-[#9A3412] hover:bg-[#7C2D12] disabled:bg-stone-300 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
@@ -3031,8 +3227,9 @@ export const DirectStorefront: React.FC<DirectStorefrontProps> = ({
                           <span>
                             {selectedProduct.stockCount <= 0
                               ? 'Sold Out'
-                              : `Buy Now · ${formatPriceCents(
-                                  selectedProduct.priceCents * detailQty
+                              : `Buy Now · ${formatCurrencyFromUsdCents(
+                                  activePriceCents * detailQty,
+                                  currency
                                 )}`}
                           </span>
                         </button>
@@ -3227,6 +3424,112 @@ export const DirectStorefront: React.FC<DirectStorefrontProps> = ({
                   className="w-full px-2.5 py-2 text-xs font-mono tabular-nums bg-[#FBF9F5] border border-stone-300 rounded-lg"
                 />
               </div>
+            </div>
+
+            {/* Optional Multiple Price Options / Editions Builder */}
+            <div className="p-3.5 bg-[#FBF9F5] border border-stone-200 rounded-xl space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="text-xs font-semibold text-stone-900">
+                    Price Options / Tiers (Optional — up to 6)
+                  </div>
+                  <p className="text-[11px] text-stone-500">
+                    Offer multiple editions, sizes, or license tiers (e.g., Standard, Pro Bundle, Team Pack).
+                  </p>
+                </div>
+                {prodPriceOptions.length < 6 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setProdPriceOptions((prev) => [
+                        ...prev,
+                        {
+                          id: `tier_${Date.now().toString(36)}_${prev.length + 1}`,
+                          label: '',
+                          priceUsd: prodPriceUsd || '49.00',
+                          compareUsd: '',
+                        },
+                      ])
+                    }
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-[#9A3412] bg-white border border-stone-300 hover:border-[#9A3412] rounded-md cursor-pointer whitespace-nowrap"
+                  >
+                    <Plus className="w-3 h-3" />
+                    <span>Add Price Option</span>
+                  </button>
+                )}
+              </div>
+
+              {prodPriceOptions.length > 0 && (
+                <div className="space-y-2 pt-1">
+                  {prodPriceOptions.map((opt, idx) => (
+                    <div
+                      key={opt.id || idx}
+                      className="grid grid-cols-12 gap-2 items-center"
+                    >
+                      <input
+                        type="text"
+                        maxLength={60}
+                        value={opt.label}
+                        onChange={(e) =>
+                          setProdPriceOptions((prev) =>
+                            prev.map((row, rIdx) =>
+                              rIdx === idx ? { ...row, label: e.target.value } : row
+                            )
+                          )
+                        }
+                        placeholder="Tier name (e.g., Pro Bundle)"
+                        className="col-span-5 px-2.5 py-1.5 text-xs bg-white border border-stone-300 rounded-md"
+                      />
+                      <input
+                        type="number"
+                        min="1"
+                        step="0.01"
+                        value={opt.priceUsd}
+                        onChange={(e) =>
+                          setProdPriceOptions((prev) =>
+                            prev.map((row, rIdx) =>
+                              rIdx === idx
+                                ? { ...row, priceUsd: e.target.value }
+                                : row
+                            )
+                          )
+                        }
+                        placeholder="Price USD"
+                        className="col-span-3 px-2 py-1.5 text-xs font-mono tabular-nums bg-white border border-stone-300 rounded-md"
+                      />
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={opt.compareUsd}
+                        onChange={(e) =>
+                          setProdPriceOptions((prev) =>
+                            prev.map((row, rIdx) =>
+                              rIdx === idx
+                                ? { ...row, compareUsd: e.target.value }
+                                : row
+                            )
+                          )
+                        }
+                        placeholder="Was ($)"
+                        className="col-span-3 px-2 py-1.5 text-xs font-mono tabular-nums bg-white border border-stone-300 rounded-md"
+                      />
+                      <button
+                        type="button"
+                        aria-label="Remove price option"
+                        onClick={() =>
+                          setProdPriceOptions((prev) =>
+                            prev.filter((_, rIdx) => rIdx !== idx)
+                          )
+                        }
+                        className="col-span-1 p-1.5 text-stone-400 hover:text-red-700 cursor-pointer flex justify-center"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <ImageUploadPicker

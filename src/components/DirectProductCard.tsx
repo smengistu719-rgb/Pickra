@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Camera,
   Check,
@@ -9,11 +9,12 @@ import {
   ShoppingBag,
   Trash2,
 } from 'lucide-react';
-import { DirectProduct } from '../types';
-import { compressImageFileToDataUrl, formatPriceCents } from '../firebase';
+import { DirectProduct, getProductEffectivePriceRange } from '../types';
+import { compressImageFileToDataUrl } from '../firebase';
 import { ResilientImage } from './ResilientImage';
 import { useFirebaseApp } from '../context/FirebaseContext';
 import { buildProductContactAction } from '../utils/productContact';
+import { formatCurrencyFromUsdCents } from '../utils/currency';
 
 interface DirectProductCardProps {
   product: DirectProduct;
@@ -46,24 +47,58 @@ export const DirectProductCard: React.FC<DirectProductCardProps> = ({
   onDelete,
   onChangeImage,
 }) => {
-  const { addToCart, buyNowProduct, siteConfig } = useFirebaseApp();
+  const { addToCart, buyNowProduct, siteConfig, currency } = useFirebaseApp();
   const photoInputRef = useRef<HTMLInputElement | null>(null);
   const [justAdded, setJustAdded] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
 
+  const priceOptions = product.priceOptions || [];
+  const [selectedOptionId, setSelectedOptionId] = useState<string>(() => {
+    if (priceOptions.length === 0) return '';
+    return (
+      priceOptions.find((o) => o.priceCents === product.priceCents)?.id ||
+      priceOptions[0].id
+    );
+  });
+
+  useEffect(() => {
+    if (priceOptions.length === 0) {
+      setSelectedOptionId('');
+      return;
+    }
+    const stillValid = priceOptions.some((o) => o.id === selectedOptionId);
+    if (!stillValid) {
+      setSelectedOptionId(
+        priceOptions.find((o) => o.priceCents === product.priceCents)?.id ||
+          priceOptions[0].id
+      );
+    }
+  }, [product.id, product.priceCents, priceOptions, selectedOptionId]);
+
+  const selectedOption =
+    priceOptions.find((o) => o.id === selectedOptionId) ||
+    priceOptions[0] ||
+    null;
+  const activePriceCents = selectedOption
+    ? selectedOption.priceCents
+    : product.priceCents;
+  const activeCompareAtCents = selectedOption
+    ? selectedOption.compareAtCents
+    : product.compareAtCents;
+  const priceRange = getProductEffectivePriceRange(product);
+
   const isOutOfStock = product.stockCount <= 0;
   const checkoutDisabled = isOutOfStock || siteConfig.storeCheckoutEnabled === false;
   const hasMarkdown =
-    product.compareAtCents > product.priceCents && product.compareAtCents > 0;
+    activeCompareAtCents > activePriceCents && activeCompareAtCents > 0;
   const savingsPercent = hasMarkdown
     ? Math.round(
-        ((product.compareAtCents - product.priceCents) / product.compareAtCents) *
-          100
+        ((activeCompareAtCents - activePriceCents) / activeCompareAtCents) * 100
       )
     : 0;
 
-  const contactAction = buildProductContactAction(product);
+  const contactAction = buildProductContactAction(product, selectedOption);
 
   function handleContactSeller(e: React.MouseEvent) {
     e.stopPropagation();
@@ -78,7 +113,7 @@ export const DirectProductCard: React.FC<DirectProductCardProps> = ({
   function handleAdd(e: React.MouseEvent) {
     e.stopPropagation();
     if (isOutOfStock) return;
-    addToCart(product.id, 1, true);
+    addToCart(product.id, 1, true, selectedOption);
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1400);
   }
@@ -91,10 +126,10 @@ export const DirectProductCard: React.FC<DirectProductCardProps> = ({
       return;
     }
     if (siteConfig.storeCheckoutEnabled === false) {
-      addToCart(product.id, 1, true);
+      addToCart(product.id, 1, true, selectedOption);
       return;
     }
-    buyNowProduct(product.id, 1);
+    buyNowProduct(product.id, 1, selectedOption);
   }
 
   function handleInspect(e: React.MouseEvent) {
@@ -157,11 +192,17 @@ export const DirectProductCard: React.FC<DirectProductCardProps> = ({
             <div className="mt-2 flex items-center justify-between gap-2">
               <div className="flex items-baseline gap-1.5">
                 <span className="font-mono text-xs font-medium text-stone-900 tabular-nums">
-                  {formatPriceCents(product.priceCents)}
+                  {priceRange.hasOptions &&
+                  priceRange.minCents !== priceRange.maxCents
+                    ? `From ${formatCurrencyFromUsdCents(
+                        priceRange.minCents,
+                        currency
+                      )}`
+                    : formatCurrencyFromUsdCents(activePriceCents, currency)}
                 </span>
-                {hasMarkdown && (
+                {hasMarkdown && !priceRange.hasOptions && (
                   <span className="font-mono text-[11px] text-stone-400 line-through tabular-nums">
-                    {formatPriceCents(product.compareAtCents)}
+                    {formatCurrencyFromUsdCents(activeCompareAtCents, currency)}
                   </span>
                 )}
               </div>
@@ -315,6 +356,39 @@ export const DirectProductCard: React.FC<DirectProductCardProps> = ({
               </ul>
             )}
 
+            {priceOptions.length > 0 && (
+              <div className="mt-3 pt-3 border-t border-stone-100">
+                <div className="text-[11px] font-medium text-stone-500 mb-1.5">
+                  Price Options
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {priceOptions.map((opt) => {
+                    const isSelected = selectedOption?.id === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedOptionId(opt.id);
+                        }}
+                        className={`px-2.5 py-1 text-[11px] font-medium rounded-md border transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'bg-[#FDF3EC] border-[#9A3412] text-[#9A3412] font-semibold'
+                            : 'bg-[#FBF9F5] border-stone-200 text-stone-700 hover:border-stone-400'
+                        }`}
+                      >
+                        {opt.label} ·{' '}
+                        <span className="font-mono tabular-nums">
+                          {formatCurrencyFromUsdCents(opt.priceCents, currency)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             <div className="mt-4 pt-4 border-t border-stone-200/80 flex flex-wrap items-center justify-between gap-4">
               <div>
                 <span className="block text-[11px] text-stone-500">
@@ -322,12 +396,15 @@ export const DirectProductCard: React.FC<DirectProductCardProps> = ({
                 </span>
                 <div className="mt-0.5 flex items-baseline gap-2">
                   <span className="font-mono text-base font-medium text-stone-900 tabular-nums">
-                    {formatPriceCents(product.priceCents)}
+                    {formatCurrencyFromUsdCents(activePriceCents, currency)}
                   </span>
                   {hasMarkdown && (
                     <>
                       <span className="font-mono text-xs text-stone-400 line-through tabular-nums">
-                        {formatPriceCents(product.compareAtCents)}
+                        {formatCurrencyFromUsdCents(
+                          activeCompareAtCents,
+                          currency
+                        )}
                       </span>
                       <span className="text-xs font-medium text-[#9A3412] tabular-nums">
                         Save {savingsPercent}%
@@ -376,7 +453,10 @@ export const DirectProductCard: React.FC<DirectProductCardProps> = ({
                       <span>
                         {isOutOfStock
                           ? 'Sold Out'
-                          : `Buy Direct · ${formatPriceCents(product.priceCents)}`}
+                          : `Buy Direct · ${formatCurrencyFromUsdCents(
+                              activePriceCents,
+                              currency
+                            )}`}
                       </span>
                     </>
                   )}
@@ -531,15 +611,64 @@ export const DirectProductCard: React.FC<DirectProductCardProps> = ({
           </span>
         </div>
 
+        {priceOptions.length > 0 && (
+          <div
+            className="mt-3 pt-3 border-t border-stone-100"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2 text-[11px] text-stone-500 mb-1.5">
+              <span className="font-medium">Price Options</span>
+              <span className="font-mono tabular-nums">
+                {priceRange.minCents !== priceRange.maxCents
+                  ? `${formatCurrencyFromUsdCents(
+                      priceRange.minCents,
+                      currency
+                    )} – ${formatCurrencyFromUsdCents(
+                      priceRange.maxCents,
+                      currency
+                    )}`
+                  : `${priceOptions.length} option`}
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {priceOptions.map((opt) => {
+                const isSelected = selectedOption?.id === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedOptionId(opt.id);
+                    }}
+                    className={`px-2 py-1 text-[11px] font-medium rounded-md border transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#FDF3EC] border-[#9A3412] text-[#9A3412] font-semibold'
+                        : 'bg-[#FBF9F5] border-stone-200 text-stone-700 hover:border-stone-400'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         <div className="mt-4 pt-4 border-t border-stone-200/80 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-baseline gap-2">
               <span className="font-mono text-base font-semibold text-stone-900 tabular-nums">
-                {formatPriceCents(product.priceCents)}
+                {formatCurrencyFromUsdCents(activePriceCents, currency)}
               </span>
               {hasMarkdown && (
                 <span className="font-mono text-xs text-stone-400 line-through tabular-nums">
-                  {formatPriceCents(product.compareAtCents)}
+                  {formatCurrencyFromUsdCents(activeCompareAtCents, currency)}
+                </span>
+              )}
+              {hasMarkdown && (
+                <span className="text-[11px] font-semibold text-[#9A3412] tabular-nums">
+                  −{savingsPercent}%
                 </span>
               )}
             </div>

@@ -62,6 +62,11 @@ import {
   sanitizePublicContactEmail,
 } from '../utils/ownerAuth';
 import {
+  CURRENCY_STORAGE_KEY,
+  isSupportedCurrencyCode,
+  SupportedCurrencyCode,
+} from '../utils/currency';
+import {
   AdminRecord,
   AffiliateOffer,
   AnalyticsChannel,
@@ -92,9 +97,11 @@ import {
   MarketingCampaign,
   OrderFulfillmentStatus,
   parsePayoutAccounts,
+  parsePriceOptions,
   PayoutSettlementStatus,
   PRODUCT_AFFILIATE_PLATFORMS,
   ProductApprovalStatus,
+  ProductPriceOption,
   PublishStatus,
   SavedPayoutAccount,
   SectionHeaderCopy,
@@ -102,6 +109,7 @@ import {
   SellerAccountStatus,
   SellerPayoutMethod,
   serializePayoutAccount,
+  serializePriceOption,
   SERVICE_AFFILIATE_PLATFORMS,
   SiteConfig,
   UserPrivateInfo,
@@ -157,6 +165,7 @@ export interface DirectProductDraftInput {
   sku: string;
   priceCents: number;
   compareAtCents: number;
+  priceOptions?: ProductPriceOption[];
   stockCount: number;
   badgeLabel: string;
   imageKey: string;
@@ -247,9 +256,15 @@ export interface SiteConfigInput {
   aboutMission?: string;
   aboutStory?: string;
   contactEmail?: string;
+  contactTelegram?: string;
   contactPhone?: string;
   contactLocation?: string;
   privacyPolicySummary?: string;
+  adsenseEnabled?: boolean;
+  adsensePublisherId?: string;
+  adsenseBlogSlotId?: string;
+  adsenseDirectorySlotId?: string;
+  cookieConsentEnabled?: boolean;
 }
 
 export interface ContactMessageInput {
@@ -315,7 +330,9 @@ interface FirebaseContextValue {
   mySellerOrders: DirectOrder[];
   sellerOrders: DirectOrder[];
   deliveredDigitalCache: Record<string, DeliveredDigitalAsset>;
-  // Shopping Bag & Promo Engine
+  // Currency & Shopping Bag & Promo Engine
+  currency: SupportedCurrencyCode;
+  setCurrency: (nextCurrency: SupportedCurrencyCode) => void;
   cartItems: CartItem[];
   cartCount: number;
   cartSubtotalCents: number;
@@ -329,10 +346,23 @@ interface FirebaseContextValue {
   setIsCartOpen: (open: boolean) => void;
   cartInitialStep: 'bag' | 'checkout';
   setCartInitialStep: (step: 'bag' | 'checkout') => void;
-  addToCart: (productId: string, quantity?: number, openDrawer?: boolean) => void;
-  buyNowProduct: (productId: string, quantity?: number) => void;
-  updateCartQuantity: (productId: string, quantity: number) => void;
-  removeFromCart: (productId: string) => void;
+  addToCart: (
+    productId: string,
+    quantity?: number,
+    openDrawer?: boolean,
+    selectedOption?: ProductPriceOption | null
+  ) => void;
+  buyNowProduct: (
+    productId: string,
+    quantity?: number,
+    selectedOption?: ProductPriceOption | null
+  ) => void;
+  updateCartQuantity: (
+    productId: string,
+    quantity: number,
+    optionId?: string
+  ) => void;
+  removeFromCart: (productId: string, optionId?: string) => void;
   clearCart: () => void;
   applyPromoCode: (rawCode: string) => { ok: boolean; message: string };
   clearPromoCode: () => void;
@@ -631,7 +661,8 @@ export const DEFAULT_ABOUT_MISSION =
 export const DEFAULT_ABOUT_STORY =
   'On the Pickras Blog, our editorial desk publishes long-form dispatches, field guides, and technical essays in distraction-free color themes. In the Pickras Store, verified independent creators sell original physical goods and vaulted digital downloads—receiving 90% net payouts while buyers enjoy frictionless guest or account checkout. Alongside the Store, our Product Affiliate and Service Affiliate directories curate vetted hardware, software, and specialist talent across Amazon, Digistore24, Fiverr, Upwork, and global partner networks with full FTC transparency.';
 
-export const DEFAULT_CONTACT_EMAIL = '';
+export const DEFAULT_CONTACT_EMAIL = 'getservices2024@gmail.com';
+export const DEFAULT_CONTACT_TELEGRAM = 't.me/SMengistu';
 export const DEFAULT_CONTACT_PHONE = 'Direct Desk · Mon–Sat, 09:00–18:00 UTC';
 export const DEFAULT_CONTACT_LOCATION = 'Global Digital Publication & Commerce Desk';
 
@@ -792,6 +823,7 @@ function parseDirectProductDoc(
     sku: String(data.sku || 'PKR-01'),
     priceCents: Number(data.priceCents || 1000),
     compareAtCents: Number(data.compareAtCents || 0),
+    priceOptions: parsePriceOptions(data.priceOptions),
     stockCount: Number(data.stockCount ?? 10),
     badgeLabel: String(data.badgeLabel || ''),
     imageKey: String(data.imageKey || 'edition'),
@@ -996,8 +1028,12 @@ function parseSiteConfigDoc(
         : DEFAULT_ABOUT_STORY,
     contactEmail:
       typeof data.contactEmail === 'string' && data.contactEmail.trim()
-        ? sanitizePublicContactEmail(data.contactEmail)
+        ? sanitizePublicContactEmail(data.contactEmail) || DEFAULT_CONTACT_EMAIL
         : DEFAULT_CONTACT_EMAIL,
+    contactTelegram:
+      typeof data.contactTelegram === 'string' && data.contactTelegram.trim()
+        ? data.contactTelegram.trim()
+        : DEFAULT_CONTACT_TELEGRAM,
     contactPhone:
       typeof data.contactPhone === 'string'
         ? data.contactPhone
@@ -1011,6 +1047,24 @@ function parseSiteConfigDoc(
       data.privacyPolicySummary.trim()
         ? data.privacyPolicySummary
         : DEFAULT_PRIVACY_POLICY_SUMMARY,
+    adsenseEnabled:
+      typeof data.adsenseEnabled === 'boolean' ? data.adsenseEnabled : false,
+    adsensePublisherId:
+      typeof data.adsensePublisherId === 'string'
+        ? data.adsensePublisherId.trim()
+        : '',
+    adsenseBlogSlotId:
+      typeof data.adsenseBlogSlotId === 'string'
+        ? data.adsenseBlogSlotId.trim()
+        : '',
+    adsenseDirectorySlotId:
+      typeof data.adsenseDirectorySlotId === 'string'
+        ? data.adsenseDirectorySlotId.trim()
+        : '',
+    cookieConsentEnabled:
+      typeof data.cookieConsentEnabled === 'boolean'
+        ? data.cookieConsentEnabled
+        : true,
     updatedBy: String(data.updatedBy || ''),
     updatedAtMs: timestampToMs(data.updatedAt),
   };
@@ -1196,6 +1250,23 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
   const [cartInitialStep, setCartInitialStep] = useState<'bag' | 'checkout'>(
     'bag'
   );
+  const [currency, setCurrencyState] = useState<SupportedCurrencyCode>(() => {
+    try {
+      const saved = localStorage.getItem(CURRENCY_STORAGE_KEY);
+      return isSupportedCurrencyCode(saved) ? saved : 'USD';
+    } catch {
+      return 'USD';
+    }
+  });
+
+  function setCurrency(nextCurrency: SupportedCurrencyCode) {
+    setCurrencyState(nextCurrency);
+    try {
+      localStorage.setItem(CURRENCY_STORAGE_KEY, nextCurrency);
+    } catch {
+      // ignore storage errors
+    }
+  }
 
   const sessionSeenViewsRef = useRef<Set<string>>(new Set());
 
@@ -1357,9 +1428,15 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
       aboutMission: DEFAULT_ABOUT_MISSION,
       aboutStory: DEFAULT_ABOUT_STORY,
       contactEmail: DEFAULT_CONTACT_EMAIL,
+      contactTelegram: DEFAULT_CONTACT_TELEGRAM,
       contactPhone: DEFAULT_CONTACT_PHONE,
       contactLocation: DEFAULT_CONTACT_LOCATION,
       privacyPolicySummary: DEFAULT_PRIVACY_POLICY_SUMMARY,
+      adsenseEnabled: false,
+      adsensePublisherId: '',
+      adsenseBlogSlotId: '',
+      adsenseDirectorySlotId: '',
+      cookieConsentEnabled: true,
       updatedBy: '',
       updatedAtMs: 0,
     };
@@ -2643,7 +2720,16 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
     return cartItems.reduce((sum, item) => {
       const prod = allAccessibleDirectProductsMap[item.productId];
       if (!prod) return sum;
-      return sum + prod.priceCents * item.quantity;
+      const matchedOpt =
+        item.optionId && prod.priceOptions
+          ? prod.priceOptions.find((o) => o.id === item.optionId)
+          : undefined;
+      const unitCents = matchedOpt
+        ? matchedOpt.priceCents
+        : typeof item.optionPriceCents === 'number' && item.optionPriceCents >= 100
+        ? item.optionPriceCents
+        : prod.priceCents;
+      return sum + unitCents * item.quantity;
     }, 0);
   }, [cartItems, allAccessibleDirectProductsMap]);
 
@@ -2766,19 +2852,38 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }
 
-  function addToCart(productId: string, quantity = 1, openDrawer = true) {
+  function addToCart(
+    productId: string,
+    quantity = 1,
+    openDrawer = true,
+    selectedOption?: ProductPriceOption | null
+  ) {
     const product = allAccessibleDirectProductsMap[productId];
     if (!product || product.stockCount <= 0 || product.status !== 'published') return;
 
+    const resolvedOpt =
+      selectedOption ||
+      (product.priceOptions && product.priceOptions.length > 0
+        ? product.priceOptions.find((o) => o.priceCents === product.priceCents) ||
+          product.priceOptions[0]
+        : null);
+    const optId = resolvedOpt ? resolvedOpt.id : undefined;
+    const optLabel = resolvedOpt ? resolvedOpt.label : undefined;
+    const unitCents = resolvedOpt ? resolvedOpt.priceCents : product.priceCents;
+
     setCartItems((prev) => {
-      const existing = prev.find((i) => i.productId === productId);
+      const existing = prev.find(
+        (i) => i.productId === productId && (i.optionId || '') === (optId || '')
+      );
       if (existing) {
         const nextQty = Math.min(
           product.stockCount,
           Math.min(20, existing.quantity + quantity)
         );
         return prev.map((i) =>
-          i.productId === productId ? { ...i, quantity: nextQty } : i
+          i.productId === productId && (i.optionId || '') === (optId || '')
+            ? { ...i, quantity: nextQty }
+            : i
         );
       }
       if (prev.length >= 8) {
@@ -2789,6 +2894,13 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
         {
           productId,
           quantity: Math.min(product.stockCount, Math.max(1, quantity)),
+          ...(resolvedOpt
+            ? {
+                optionId: optId,
+                optionLabel: optLabel,
+                optionPriceCents: unitCents,
+              }
+            : {}),
         },
       ];
     });
@@ -2808,9 +2920,9 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
       eventType: 'bag_add',
       channel: 'store',
       targetId: product.id,
-      targetTitle: product.title,
+      targetTitle: resolvedOpt ? `${product.title} (${resolvedOpt.label})` : product.title,
       platform: 'Pickras Store',
-      valueCents: product.priceCents * Math.max(1, quantity),
+      valueCents: unitCents * Math.max(1, quantity),
     });
 
     if (openDrawer) {
@@ -2818,31 +2930,48 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }
 
-  function buyNowProduct(productId: string, quantity = 1) {
+  function buyNowProduct(
+    productId: string,
+    quantity = 1,
+    selectedOption?: ProductPriceOption | null
+  ) {
     const product = allAccessibleDirectProductsMap[productId];
     if (!product || product.stockCount <= 0 || product.status !== 'published') return;
     setCartInitialStep('checkout');
-    addToCart(productId, quantity, true);
+    addToCart(productId, quantity, true, selectedOption);
   }
 
-  function updateCartQuantity(productId: string, quantity: number) {
+  function updateCartQuantity(
+    productId: string,
+    quantity: number,
+    optionId?: string
+  ) {
     if (quantity <= 0) {
-      removeFromCart(productId);
+      removeFromCart(productId, optionId);
       return;
     }
     const product = allAccessibleDirectProductsMap[productId];
     const maxAllowed = product ? Math.min(20, Math.max(1, product.stockCount)) : 20;
     setCartItems((prev) =>
-      prev.map((i) =>
-        i.productId === productId
-          ? { ...i, quantity: Math.min(maxAllowed, quantity) }
-          : i
-      )
+      prev.map((i) => {
+        const matches =
+          i.productId === productId &&
+          (optionId === undefined || (i.optionId || '') === optionId);
+        return matches ? { ...i, quantity: Math.min(maxAllowed, quantity) } : i;
+      })
     );
   }
 
-  function removeFromCart(productId: string) {
-    setCartItems((prev) => prev.filter((i) => i.productId !== productId));
+  function removeFromCart(productId: string, optionId?: string) {
+    setCartItems((prev) =>
+      prev.filter(
+        (i) =>
+          !(
+            i.productId === productId &&
+            (optionId === undefined || (i.optionId || '') === optionId)
+          )
+      )
+    );
   }
 
   function clearCart() {
@@ -4045,6 +4174,9 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
     const cleanContactTelegram = (input.contactTelegram || '').trim().slice(0, 120);
     const cleanContactWhatsApp = (input.contactWhatsApp || '').trim().slice(0, 80);
     const cleanContactEmail = (input.contactEmail || '').trim().slice(0, 120);
+    const cleanPriceOptions = parsePriceOptions(input.priceOptions || [])
+      .slice(0, 6)
+      .map(serializePriceOption);
 
     const productId = isUpdate && input.id ? input.id : generateSafeDocId('prod');
     const path = `directProducts/${productId}`;
@@ -4063,6 +4195,7 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
           sku: cleanSku,
           priceCents: cleanPriceCents,
           compareAtCents: cleanCompareAtCents,
+          priceOptions: cleanPriceOptions,
           stockCount: cleanStock,
           badgeLabel: cleanBadge,
           imageKey: cleanImageKey,
@@ -4095,6 +4228,7 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
           sku: cleanSku,
           priceCents: cleanPriceCents,
           compareAtCents: cleanCompareAtCents,
+          priceOptions: cleanPriceOptions,
           stockCount: cleanStock,
           badgeLabel: cleanBadge,
           imageKey: cleanImageKey,
@@ -4209,6 +4343,7 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
       sku: existing.sku,
       priceCents: existing.priceCents,
       compareAtCents: existing.compareAtCents,
+      priceOptions: existing.priceOptions,
       stockCount: existing.stockCount,
       badgeLabel: existing.badgeLabel,
       imageKey: nextImageKey,
@@ -4510,12 +4645,28 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
     const resolvedLines = cartItems
       .map((item) => {
         const product = allAccessibleDirectProductsMap[item.productId];
-        return product && product.status === 'published'
-          ? { product, quantity: item.quantity }
-          : null;
+        if (!product || product.status !== 'published') return null;
+        const matchedOpt =
+          item.optionId && product.priceOptions
+            ? product.priceOptions.find((o) => o.id === item.optionId)
+            : undefined;
+        const unitPriceCents = matchedOpt
+          ? matchedOpt.priceCents
+          : typeof item.optionPriceCents === 'number' && item.optionPriceCents >= 100
+          ? item.optionPriceCents
+          : product.priceCents;
+        const optionLabel = matchedOpt?.label || item.optionLabel || '';
+        return { product, quantity: item.quantity, unitPriceCents, optionLabel };
       })
       .filter(
-        (line): line is { product: DirectProduct; quantity: number } => Boolean(line)
+        (
+          line
+        ): line is {
+          product: DirectProduct;
+          quantity: number;
+          unitPriceCents: number;
+          optionLabel: string;
+        } => Boolean(line)
       );
 
     if (resolvedLines.length === 0) {
@@ -4573,7 +4724,15 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
 
     const groupedBySeller = new Map<
       string,
-      { sellerName: string; lines: { product: DirectProduct; quantity: number }[] }
+      {
+        sellerName: string;
+        lines: {
+          product: DirectProduct;
+          quantity: number;
+          unitPriceCents: number;
+          optionLabel: string;
+        }[];
+      }
     >();
     for (const line of resolvedLines) {
       const sId = line.product.sellerId || 'editorial_desk';
@@ -4597,7 +4756,7 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
     for (const [sellerId, group] of groupedBySeller.entries()) {
       const groupLines = group.lines;
       const groupSubtotal = groupLines.reduce(
-        (sum, l) => sum + l.product.priceCents * l.quantity,
+        (sum, l) => sum + l.unitPriceCents * l.quantity,
         0
       );
       const groupDiscount =
@@ -4642,7 +4801,12 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
 
       const productIds = groupLines.map((l) => l.product.id).slice(0, 8);
       const itemsSummary = groupLines
-        .map((l) => `${l.quantity}x ${l.product.title} (${l.product.sku})`)
+        .map(
+          (l) =>
+            `${l.quantity}x ${l.product.title}${
+              l.optionLabel ? ` [${l.optionLabel}]` : ''
+            } (${l.product.sku})`
+        )
         .join(' · ')
         .slice(0, VALIDATION_LIMITS.ORDER_ITEMS_SUMMARY_MAX);
       const itemCount = Math.min(
@@ -5113,11 +5277,20 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
     )
       .trim()
       .slice(0, 4000);
-    const cleanContactEmail = sanitizePublicContactEmail(
-      input.contactEmail !== undefined
-        ? input.contactEmail
-        : siteConfig.contactEmail || DEFAULT_CONTACT_EMAIL
+    const cleanContactEmail = (
+      sanitizePublicContactEmail(
+        input.contactEmail !== undefined
+          ? input.contactEmail
+          : siteConfig.contactEmail || DEFAULT_CONTACT_EMAIL
+      ) || DEFAULT_CONTACT_EMAIL
     ).slice(0, 254);
+    const cleanContactTelegram = (
+      input.contactTelegram !== undefined
+        ? input.contactTelegram
+        : siteConfig.contactTelegram || DEFAULT_CONTACT_TELEGRAM
+    )
+      .trim()
+      .slice(0, 120);
     const cleanContactPhone = (
       input.contactPhone !== undefined
         ? input.contactPhone
@@ -5139,6 +5312,50 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
     )
       .trim()
       .slice(0, 5000);
+
+    const nextAdsenseEnabled =
+      typeof input.adsenseEnabled === 'boolean'
+        ? input.adsenseEnabled
+        : Boolean(siteConfig.adsenseEnabled);
+    const rawPubId = (
+      input.adsensePublisherId !== undefined
+        ? input.adsensePublisherId
+        : siteConfig.adsensePublisherId || ''
+    )
+      .trim()
+      .toLowerCase();
+    const normalizedPubId = /^pub-[0-9]{10,20}$/.test(rawPubId)
+      ? `ca-${rawPubId}`
+      : rawPubId;
+    if (normalizedPubId && !/^ca-pub-[0-9]{10,20}$/.test(normalizedPubId)) {
+      throw new Error(
+        'AdSense Publisher ID must match ca-pub-XXXXXXXXXXXXXXXX (10–20 digits) or be left blank.'
+      );
+    }
+    const rawBlogSlot = (
+      input.adsenseBlogSlotId !== undefined
+        ? input.adsenseBlogSlotId
+        : siteConfig.adsenseBlogSlotId || ''
+    ).trim();
+    if (rawBlogSlot && !/^[0-9]{6,20}$/.test(rawBlogSlot)) {
+      throw new Error(
+        'Blog Ad Unit Slot ID must be numeric (6–20 digits) or left blank.'
+      );
+    }
+    const rawDirSlot = (
+      input.adsenseDirectorySlotId !== undefined
+        ? input.adsenseDirectorySlotId
+        : siteConfig.adsenseDirectorySlotId || ''
+    ).trim();
+    if (rawDirSlot && !/^[0-9]{6,20}$/.test(rawDirSlot)) {
+      throw new Error(
+        'Directory Ad Unit Slot ID must be numeric (6–20 digits) or left blank.'
+      );
+    }
+    const nextCookieConsentEnabled =
+      typeof input.cookieConsentEnabled === 'boolean'
+        ? input.cookieConsentEnabled
+        : siteConfig.cookieConsentEnabled !== false;
 
     await ensureParentUserProfileExists(user);
 
@@ -5167,9 +5384,15 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
           aboutMission: cleanAboutMission,
           aboutStory: cleanAboutStory,
           contactEmail: cleanContactEmail,
+          contactTelegram: cleanContactTelegram,
           contactPhone: cleanContactPhone,
           contactLocation: cleanContactLocation,
           privacyPolicySummary: cleanPrivacyPolicy,
+          adsenseEnabled: nextAdsenseEnabled,
+          adsensePublisherId: normalizedPubId,
+          adsenseBlogSlotId: rawBlogSlot,
+          adsenseDirectorySlotId: rawDirSlot,
+          cookieConsentEnabled: nextCookieConsentEnabled,
           updatedBy: user.uid,
           updatedAt: serverTimestamp(),
         });
@@ -5193,9 +5416,15 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
           aboutMission: cleanAboutMission,
           aboutStory: cleanAboutStory,
           contactEmail: cleanContactEmail,
+          contactTelegram: cleanContactTelegram,
           contactPhone: cleanContactPhone,
           contactLocation: cleanContactLocation,
           privacyPolicySummary: cleanPrivacyPolicy,
+          adsenseEnabled: nextAdsenseEnabled,
+          adsensePublisherId: normalizedPubId,
+          adsenseBlogSlotId: rawBlogSlot,
+          adsenseDirectorySlotId: rawDirSlot,
+          cookieConsentEnabled: nextCookieConsentEnabled,
           updatedBy: user.uid,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
@@ -5407,6 +5636,7 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
         sku: seedProd.sku,
         priceCents: seedProd.priceCents,
         compareAtCents: seedProd.compareAtCents,
+        priceOptions: seedProd.priceOptions || [],
         stockCount: seedProd.stockCount,
         badgeLabel: seedProd.badgeLabel,
         imageKey: seedProd.imageKey,
@@ -5599,6 +5829,8 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
         mySellerOrders,
         sellerOrders,
         deliveredDigitalCache,
+        currency,
+        setCurrency,
         cartItems,
         cartCount,
         cartSubtotalCents,

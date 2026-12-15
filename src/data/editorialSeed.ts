@@ -21,6 +21,11 @@ export const SEED_DIRECT_PRODUCTS: DirectProduct[] = [
     sku: 'PKR-MONO-01',
     priceCents: 6800,
     compareAtCents: 8400,
+    priceOptions: [
+      { id: 'journal_only', label: 'Journal Only', priceCents: 4200, compareAtCents: 5200 },
+      { id: 'journal_pen', label: 'Journal + Brass Pen', priceCents: 6800, compareAtCents: 8400 },
+      { id: 'studio_duo', label: '2x Collector Bundle', priceCents: 11800, compareAtCents: 14800 },
+    ],
     stockCount: 38,
     badgeLabel: 'First Pressing',
     imageKey: 'edition',
@@ -51,6 +56,11 @@ export const SEED_DIRECT_PRODUCTS: DirectProduct[] = [
     sku: 'PKR-TRAY-02',
     priceCents: 11800,
     compareAtCents: 14500,
+    priceOptions: [
+      { id: 'tray_single', label: 'Aluminum Tray Only', priceCents: 7400, compareAtCents: 9200 },
+      { id: 'valet_set', label: 'Tray + Walnut Dock', priceCents: 11800, compareAtCents: 14500 },
+      { id: 'team_pair', label: 'Dual Desk Set', priceCents: 21500, compareAtCents: 26500 },
+    ],
     stockCount: 22,
     badgeLabel: 'Direct Exclusive',
     imageKey: 'tray',
@@ -81,6 +91,11 @@ export const SEED_DIRECT_PRODUCTS: DirectProduct[] = [
     sku: 'PKR-OS-03',
     priceCents: 4900,
     compareAtCents: 6900,
+    priceOptions: [
+      { id: 'solo', label: 'Solo Creator', priceCents: 4900, compareAtCents: 6900 },
+      { id: 'studio', label: 'Studio (5 Seats)', priceCents: 9900, compareAtCents: 13900 },
+      { id: 'agency', label: 'Agency Unlimited', priceCents: 17900, compareAtCents: 24900 },
+    ],
     stockCount: 999,
     badgeLabel: 'Instant Access',
     imageKey: 'digital',
@@ -111,6 +126,11 @@ export const SEED_DIRECT_PRODUCTS: DirectProduct[] = [
     sku: 'PKR-LUT-04',
     priceCents: 3400,
     compareAtCents: 0,
+    priceOptions: [
+      { id: 'luts_only', label: 'LUT Pack Only', priceCents: 2400, compareAtCents: 3400 },
+      { id: 'full_kit', label: 'LUTs + Field Manual', priceCents: 3400, compareAtCents: 4900 },
+      { id: 'commercial', label: 'Commercial Studio License', priceCents: 7900, compareAtCents: 9900 },
+    ],
     stockCount: 999,
     badgeLabel: 'Creator Favorite',
     imageKey: 'camera',
@@ -430,5 +450,119 @@ Great collaborators do their sharpest work when scope boundaries are unmistakabl
     isSeed: true,
     createdAtMs: 1792720000000,
     updatedAtMs: 1792720000000,
+  },
+  {
+    id: 'seed_post_desk_acoustics_audit',
+    authorId: 'editorial_desk',
+    authorName: 'Pickras Editorial',
+    title: 'Ergonomic Desk Acoustics and Deep-Work Hardware: A Long-Term Studio Audit',
+    subtitle:
+      'Measuring ambient room decay, mechanical switch resonance, and display lighting ergonomics across 200 hours of daily writing and audio editing.',
+    slug: 'ergonomic-desk-acoustics-deep-work-hardware-audit',
+    category: 'Hardware & Gear',
+    readTimeMinutes: 8,
+    coverImageKey: 'audio',
+    content: `Subtle environmental friction—an oscillating fan hum, sharp keyboard ping, or uneven screen glare—rarely stops a project outright, yet it quietly drains focus over a six-hour afternoon. During a ninety-day studio audit, we measured how acoustic damping, desk geometry, and neutral bias lighting affect sustained creative output.
+
+Rather than chasing acoustic foam walls or novelty desk gadgets, the largest measurable gains came from decoupling vibrating hardware from hollow surfaces and placing warm indirect light behind the primary monitor.
+
+## 01. Controlling High-Frequency Reflections Near the Desk
+
+Hard plaster walls directly behind a studio monitor bounce keyboard clicks and spoken voice straight back into open-back headphones or condenser microphones. A heavy wool felt desk mat combined with a bookshelf of staggered hardcover volumes three feet behind the desk cut early mid-band slap echo noticeably without altering the room visually.
+
+> Calm workspaces do not look like sound stages; they combine soft natural textiles with solid mass where hands and instruments rest.
+
+## 02. Open-Back Monitoring Without Ear Fatigue
+
+Closed-back studio headphones isolate effectively in noisy cafés, yet after three continuous hours of editing or reading they often trap heat and exaggerate bass pressure. Switching to open-back planar magnetic drivers at low monitoring levels preserved transient detail in dialogue and ambient tracks while preventing listener fatigue across full writing days.
+
+## 03. Calibrating Window Orientation and Bias Lighting
+
+Positioning the primary display perpendicular to north-facing windows avoids direct specular reflections while letting eyes relax onto distant natural light every twenty minutes. After dusk, a single 2700K–4000K task lamp bouncing off the rear wall keeps pupillary contrast comfortable without washing out paper notebooks beside the keyboard.`,
+    attachedOfferIds: [],
+    disclosureText:
+      'Independent Editorial Journal: Long-term hardware observations tested independently by the Pickras editorial desk.',
+    featured: false,
+    status: 'published',
+    publishedLabel: 'October 8, 2026',
+    isSeed: true,
+    createdAtMs: 1792680000000,
+    updatedAtMs: 1792680000000,
+  },
+  {
+    id: 'seed_post_digital_product_licensing',
+    authorId: 'editorial_desk',
+    authorName: 'Pickras Editorial',
+    title: 'Designing Resilient Digital Product Bundles and Multi-Seat Licensing That Buyers Trust',
+    subtitle:
+      'Why transparent license tiers, clean documentation, and instant post-purchase vault delivery outperform aggressive upsell funnels.',
+    slug: 'designing-resilient-digital-product-bundles-licensing',
+    category: 'Digital Systems',
+    readTimeMinutes: 7,
+    coverImageKey: 'digital',
+    content: `Independent creators selling templates, audio LUT packs, spreadsheets, and technical manuals often treat licensing as an afterthought—attaching a single vague ZIP file and hoping teams interpret fair use consistently. Clear tier architecture solves both customer hesitation and long-term support overhead before checkout happens.
+
+When a visitor sees unambiguous differences between Solo, Studio (multi-seat), and Commercial/Agency editions alongside an instant-access fulfillment guarantee, purchasing decisions happen with confidence rather than support tickets.
+
+## 01. Separating Core Utility From Team Seat Permissions
+
+Price tiers work best when every tier feels complete on its own terms. A Solo license should never strip essential documentation; instead, higher tiers expand collaboration rights, commercial client usage, and priority update access for multi-person teams.
+
+> Clarity at checkout is a product feature—buyers remember whether the file they downloaded worked in two minutes or required an afternoon of troubleshooting.
+
+## 02. Packaging Digital Deliverables for Zero-Friction Setup
+
+Every archived bundle benefits from three files at the root folder level: a plain-text license summary, a quick-start visual walkthrough, and versioned asset directories labeled with ISO dates. Avoiding nested unnamed folders prevents accidental overwrites when customers install v2 updates months later.
+
+## 03. Protecting Creator Files Until Verified Fulfillment
+
+Storing commercial archives inside a protected fulfillment vault rather than exposed public bucket URLs ensures links cannot be scraped indiscriminately while allowing legitimate buyers to re-download verified updates whenever they return to their purchase ledger.`,
+    attachedOfferIds: [],
+    disclosureText:
+      'Independent Editorial Journal: Practical operational frameworks published by the Pickras editorial desk.',
+    featured: false,
+    status: 'published',
+    publishedLabel: 'October 4, 2026',
+    isSeed: true,
+    createdAtMs: 1792640000000,
+    updatedAtMs: 1792640000000,
+  },
+  {
+    id: 'seed_post_evaluating_freelancers',
+    authorId: 'editorial_desk',
+    authorName: 'Pickras Editorial',
+    title: 'How to Evaluate Specialist Freelancers for Technical and Editorial Projects Without Guesswork',
+    subtitle:
+      'A structured vetting checklist for reviewing portfolios, scoping fixed milestones, and verifying delivery quality across global service marketplaces.',
+    slug: 'evaluating-specialist-freelancers-technical-editorial-projects',
+    category: 'Creator Economy',
+    readTimeMinutes: 6,
+    coverImageKey: 'edition',
+    content: `Commissioning external engineering, brand typography, or conversion audits can accelerate an independent publication by months—or stall a roadmap when expectations remain implicit. Across dozens of external sprints, successful collaborations consistently start with how buyers frame the initial evaluation criteria.
+
+Star ratings alone rarely distinguish specialists from high-volume generalists. Reading actual work samples and testing communication clarity in a small discovery milestone reveals far more before committing a full project budget.
+
+## 01. Inspect Live Case Studies Over Static Mockups
+
+Ask candidates to walk through one shipped project that resembles your target problem—whether a fast-loading editorial site, a print-ready packaging system, or a technical SEO migration. Pay attention to how they explain trade-offs, constraints, and measurable outcomes rather than polished marketing copy.
+
+> A specialist who clearly explains what could go wrong during week one will save you three rounds of revisions in week three.
+
+## 02. Start With a Paid Diagnostic or Phase-One Milestone
+
+Instead of locking an unfamiliar collaborator into a multi-week contract on day one, scope a self-contained three-day audit, wireframe specification, or prototype sprint. Both sides verify working style, timezone responsiveness, and file hygiene under realistic conditions.
+
+## 03. Define Acceptance Criteria in Plain Checklists
+
+Before kickoff, agree in writing on exact deliverable formats, accessibility or speed targets, revision windows, and source-file ownership. Clear acceptance criteria protect both the client and the independent practitioner.`,
+    attachedOfferIds: [],
+    disclosureText:
+      'Independent Editorial Journal: Guides on independent publishing and technical collaboration by the Pickras editorial desk.',
+    featured: false,
+    status: 'published',
+    publishedLabel: 'September 29, 2026',
+    isSeed: true,
+    createdAtMs: 1792600000000,
+    updatedAtMs: 1792600000000,
   },
 ];

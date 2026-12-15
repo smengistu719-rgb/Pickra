@@ -13,6 +13,7 @@ import { compressImageFileToDataUrl } from '../firebase';
 import { ResilientImage } from './ResilientImage';
 import { InlineFormattedText, VideoEmbedFigure } from './EditorialRichBlocks';
 import { useFirebaseApp } from '../context/FirebaseContext';
+import { formatAffiliatePriceLabel } from '../utils/currency';
 
 interface OfferCardProps {
   offer: AffiliateOffer;
@@ -67,7 +68,8 @@ export const OfferCard: React.FC<OfferCardProps> = ({
   onDelete,
   onChangeImage,
 }) => {
-  const { recordOutboundClick } = useFirebaseApp();
+  const { recordOutboundClick, currency } = useFirebaseApp();
+  const displayPriceLabel = formatAffiliatePriceLabel(offer.priceLabel, currency);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [showVideo, setShowVideo] = useState(false);
@@ -126,7 +128,7 @@ export const OfferCard: React.FC<OfferCardProps> = ({
             </h4>
             <div className="mt-2 flex items-center justify-between gap-2">
               <span className="font-mono text-xs font-medium text-stone-800 tabular-nums">
-                {offer.priceLabel}
+                {displayPriceLabel}
               </span>
               <a
                 href={offer.affiliateUrl}
@@ -264,7 +266,7 @@ export const OfferCard: React.FC<OfferCardProps> = ({
                   Partner platform price / rate
                 </span>
                 <span className="font-mono text-base font-medium text-stone-900 tabular-nums">
-                  {offer.priceLabel}
+                  {displayPriceLabel}
                 </span>
               </div>
 
@@ -431,7 +433,7 @@ export const OfferCard: React.FC<OfferCardProps> = ({
 
         <div className="mt-5 pt-4 border-t border-stone-200/80 flex items-center justify-between gap-3">
           <span className="font-mono text-[15px] font-medium text-stone-900 tabular-nums">
-            {offer.priceLabel}
+            {displayPriceLabel}
           </span>
 
           <a

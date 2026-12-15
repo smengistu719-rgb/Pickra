@@ -1,0 +1,17 @@
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: AdsBot-Google
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /write
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /write
+
+Sitemap: /sitemap.xml

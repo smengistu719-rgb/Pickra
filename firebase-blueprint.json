@@ -438,6 +438,10 @@
           "type": "integer",
           "description": "Optional compare-at markdown price in USD cents (0 if none)."
         },
+        "priceOptions": {
+          "type": "array",
+          "description": "Optional bounded list (max 6) of serialized product price tier options (id::label::priceCents::compareAtCents)."
+        },
         "stockCount": {
           "type": "integer",
           "description": "Available units in stock (0 to 100000)."
@@ -996,6 +1000,12 @@
           "maxLength": 254,
           "description": "Official support and inquiries email displayed on Contact Us."
         },
+        "contactTelegram": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Official Telegram handle or URL displayed as a clickable Contact Us button."
+        },
         "contactPhone": {
           "type": "string",
           "minLength": 0,
@@ -1013,6 +1023,35 @@
           "minLength": 0,
           "maxLength": 5000,
           "description": "Owner-customizable Privacy, Data Protection & Private Issues policy summary."
+        },
+        "adsenseEnabled": {
+          "type": "boolean",
+          "description": "Master switch enabling Google AdSense Auto Ads and compliant ad containers when a valid Publisher ID is saved."
+        },
+        "adsensePublisherId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "pattern": "^$|^ca-pub-[0-9]{10,20}$",
+          "description": "Google AdSense Publisher ID (ca-pub-XXXXXXXXXXXXXXXX)."
+        },
+        "adsenseBlogSlotId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32,
+          "pattern": "^$|^[0-9]{6,20}$",
+          "description": "Optional Google AdSense ad unit slot ID for long-form blog articles."
+        },
+        "adsenseDirectorySlotId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32,
+          "pattern": "^$|^[0-9]{6,20}$",
+          "description": "Optional Google AdSense ad unit slot ID for directory and storefront pages."
+        },
+        "cookieConsentEnabled": {
+          "type": "boolean",
+          "description": "Whether the GDPR/ePrivacy cookie consent banner is active for visitors."
         },
         "updatedBy": {
           "type": "string",

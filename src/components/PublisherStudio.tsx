@@ -38,6 +38,7 @@ import {
   DEFAULT_CONTACT_EMAIL,
   DEFAULT_CONTACT_LOCATION,
   DEFAULT_CONTACT_PHONE,
+  DEFAULT_CONTACT_TELEGRAM,
   DEFAULT_PRIVACY_POLICY_SUMMARY,
   DirectProductDraftInput,
   isAuthorizedOwnerEmail,
@@ -71,6 +72,7 @@ import {
   OrderFulfillmentStatus,
   PayoutSettlementStatus,
   ProductApprovalStatus,
+  ProductPriceOption,
   PRODUCT_AFFILIATE_PLATFORMS,
   PublishStatus,
   SellerAccountStatus,
@@ -80,6 +82,11 @@ import { AuthPanel } from './AuthModal';
 import { ImageUploadPicker } from './ImageUploadPicker';
 import { VideoEmbedFigure } from './EditorialRichBlocks';
 import { EditableDropdownSelect } from './EditableDropdownSelect';
+import {
+  buildAdsTxtContent,
+  isValidAdSensePublisherId,
+  normalizeAdSensePublisherId,
+} from '../utils/adsense';
 
 interface PublisherStudioProps {
   onOpenPublishedPost: (post: BlogPost) => void;
@@ -297,6 +304,9 @@ export const PublisherStudio: React.FC<PublisherStudioProps> = ({
   const [prodHighlightsText, setProdHighlightsText] = useState('');
   const [prodFeatured, setProdFeatured] = useState(true);
   const [prodStatus, setProdStatus] = useState<PublishStatus>('published');
+  const [prodPriceOptions, setProdPriceOptions] = useState<
+    Array<{ id: string; label: string; priceUsd: string; compareUsd: string }>
+  >([]);
 
   // Marketing Campaign & Promo Composer State
   const [editingCampaignId, setEditingCampaignId] = useState<
@@ -390,6 +400,9 @@ export const PublisherStudio: React.FC<PublisherStudioProps> = ({
   const [cfgAboutMission, setCfgAboutMission] = useState(DEFAULT_ABOUT_MISSION);
   const [cfgAboutStory, setCfgAboutStory] = useState(DEFAULT_ABOUT_STORY);
   const [cfgContactEmail, setCfgContactEmail] = useState(DEFAULT_CONTACT_EMAIL);
+  const [cfgContactTelegram, setCfgContactTelegram] = useState(
+    DEFAULT_CONTACT_TELEGRAM
+  );
   const [cfgContactPhone, setCfgContactPhone] = useState(DEFAULT_CONTACT_PHONE);
   const [cfgContactLocation, setCfgContactLocation] = useState(
     DEFAULT_CONTACT_LOCATION
@@ -397,6 +410,12 @@ export const PublisherStudio: React.FC<PublisherStudioProps> = ({
   const [cfgPrivacyPolicy, setCfgPrivacyPolicy] = useState(
     DEFAULT_PRIVACY_POLICY_SUMMARY
   );
+  const [cfgAdsenseEnabled, setCfgAdsenseEnabled] = useState(false);
+  const [cfgAdsensePublisherId, setCfgAdsensePublisherId] = useState('');
+  const [cfgAdsenseBlogSlotId, setCfgAdsenseBlogSlotId] = useState('');
+  const [cfgAdsenseDirectorySlotId, setCfgAdsenseDirectorySlotId] = useState('');
+  const [cfgCookieConsentEnabled, setCfgCookieConsentEnabled] = useState(true);
+  const [copiedAdsTxt, setCopiedAdsTxt] = useState(false);
 
   // Co-Admin Grant Input
   const [newCoAdminUid, setNewCoAdminUid] = useState('');
@@ -434,6 +453,9 @@ export const PublisherStudio: React.FC<PublisherStudioProps> = ({
     setCfgAboutMission(siteConfig.aboutMission || DEFAULT_ABOUT_MISSION);
     setCfgAboutStory(siteConfig.aboutStory || DEFAULT_ABOUT_STORY);
     setCfgContactEmail(siteConfig.contactEmail || DEFAULT_CONTACT_EMAIL);
+    setCfgContactTelegram(
+      siteConfig.contactTelegram ?? DEFAULT_CONTACT_TELEGRAM
+    );
     setCfgContactPhone(siteConfig.contactPhone ?? DEFAULT_CONTACT_PHONE);
     setCfgContactLocation(
       siteConfig.contactLocation ?? DEFAULT_CONTACT_LOCATION
@@ -441,6 +463,11 @@ export const PublisherStudio: React.FC<PublisherStudioProps> = ({
     setCfgPrivacyPolicy(
       siteConfig.privacyPolicySummary || DEFAULT_PRIVACY_POLICY_SUMMARY
     );
+    setCfgAdsenseEnabled(Boolean(siteConfig.adsenseEnabled));
+    setCfgAdsensePublisherId(siteConfig.adsensePublisherId || '');
+    setCfgAdsenseBlogSlotId(siteConfig.adsenseBlogSlotId || '');
+    setCfgAdsenseDirectorySlotId(siteConfig.adsenseDirectorySlotId || '');
+    setCfgCookieConsentEnabled(siteConfig.cookieConsentEnabled !== false);
   }, [siteConfig]);
 
   function notify(tone: 'ok' | 'err', text: string) {
@@ -894,6 +921,7 @@ export const PublisherStudio: React.FC<PublisherStudioProps> = ({
     setProdHighlightsText('');
     setProdFeatured(true);
     setProdStatus('published');
+    setProdPriceOptions([]);
   }
 
   async function loadDirectProductIntoComposer(prod: DirectProduct) {
@@ -920,6 +948,17 @@ export const PublisherStudio: React.FC<PublisherStudioProps> = ({
     setProdHighlightsText(prod.highlights.join('\n'));
     setProdFeatured(prod.featured);
     setProdStatus(prod.status);
+    setProdPriceOptions(
+      (prod.priceOptions || []).map((opt) => ({
+        id: opt.id,
+        label: opt.label,
+        priceUsd: (opt.priceCents / 100).toFixed(2),
+        compareUsd:
+          opt.compareAtCents && opt.compareAtCents > 0
+            ? (opt.compareAtCents / 100).toFixed(2)
+            : '',
+      }))
+    );
 
     if (
       prod.kind === 'digital' &&
@@ -964,6 +1003,35 @@ export const PublisherStudio: React.FC<PublisherStudioProps> = ({
         .filter(Boolean)
         .slice(0, 4);
 
+      const parsedPriceOptions: ProductPriceOption[] = [];
+      for (
+        let i = 0;
+        i < prodPriceOptions.length && parsedPriceOptions.length < 6;
+        i++
+      ) {
+        const row = prodPriceOptions[i];
+        const label = row.label.trim();
+        if (!label) continue;
+        const pUsd = Number.parseFloat(row.priceUsd);
+        if (!Number.isFinite(pUsd) || pUsd < 1) {
+          throw new Error(
+            `Price option "${label}" must be at least $1.00 USD.`
+          );
+        }
+        const cUsd = row.compareUsd.trim()
+          ? Number.parseFloat(row.compareUsd)
+          : 0;
+        parsedPriceOptions.push({
+          id:
+            row.id.trim() ||
+            `opt_${i + 1}_${label.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 18)}`,
+          label: label.slice(0, 60),
+          priceCents: Math.round(pUsd * 100),
+          compareAtCents:
+            Number.isFinite(cUsd) && cUsd > 0 ? Math.round(cUsd * 100) : 0,
+        });
+      }
+
       const input: DirectProductDraftInput = {
         id: editingProductId,
         title: prodTitle,
@@ -985,6 +1053,7 @@ export const PublisherStudio: React.FC<PublisherStudioProps> = ({
         deliveryNote: prodDeliveryNote,
         featured: prodFeatured,
         status: prodStatus,
+        priceOptions: parsedPriceOptions,
       };
 
       await saveDirectProduct(input);
@@ -1441,9 +1510,15 @@ export const PublisherStudio: React.FC<PublisherStudioProps> = ({
         aboutMission: cfgAboutMission,
         aboutStory: cfgAboutStory,
         contactEmail: cfgContactEmail,
+        contactTelegram: cfgContactTelegram,
         contactPhone: cfgContactPhone,
         contactLocation: cfgContactLocation,
         privacyPolicySummary: cfgPrivacyPolicy,
+        adsenseEnabled: cfgAdsenseEnabled,
+        adsensePublisherId: normalizeAdSensePublisherId(cfgAdsensePublisherId),
+        adsenseBlogSlotId: cfgAdsenseBlogSlotId.trim(),
+        adsenseDirectorySlotId: cfgAdsenseDirectorySlotId.trim(),
+        cookieConsentEnabled: cfgCookieConsentEnabled,
       };
       await saveSiteConfig(payload);
       notify('ok', 'Global Pickras site configuration saved and published live.');
@@ -3308,6 +3383,113 @@ export const PublisherStudio: React.FC<PublisherStudioProps> = ({
                       className="w-full px-2.5 py-2 text-xs font-mono tabular-nums bg-[#FBF9F5] border border-stone-300 rounded-lg"
                     />
                   </div>
+                </div>
+
+                {/* Optional Price Options / Tiers Builder */}
+                <div className="p-3 bg-[#FBF9F5] border border-stone-200 rounded-lg space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="text-xs font-semibold text-stone-800">
+                        Price Options / Tiers (Optional — up to 6)
+                      </div>
+                      <p className="text-[11px] text-stone-500">
+                        Add selectable tiers, sizes, or bundle pricing.
+                      </p>
+                    </div>
+                    {prodPriceOptions.length < 6 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setProdPriceOptions((prev) => [
+                            ...prev,
+                            {
+                              id: `tier_${Date.now().toString(36)}_${prev.length + 1}`,
+                              label: '',
+                              priceUsd: prodPriceUsd || '49.00',
+                              compareUsd: '',
+                            },
+                          ])
+                        }
+                        className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-[#9A3412] bg-white border border-stone-300 hover:border-[#9A3412] rounded cursor-pointer"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Add Option</span>
+                      </button>
+                    )}
+                  </div>
+                  {prodPriceOptions.length > 0 && (
+                    <div className="space-y-1.5">
+                      {prodPriceOptions.map((opt, idx) => (
+                        <div
+                          key={opt.id || idx}
+                          className="grid grid-cols-12 gap-1.5 items-center"
+                        >
+                          <input
+                            type="text"
+                            maxLength={60}
+                            value={opt.label}
+                            onChange={(e) =>
+                              setProdPriceOptions((prev) =>
+                                prev.map((row, rIdx) =>
+                                  rIdx === idx
+                                    ? { ...row, label: e.target.value }
+                                    : row
+                                )
+                              )
+                            }
+                            placeholder="Option label"
+                            className="col-span-5 px-2 py-1 text-xs bg-white border border-stone-300 rounded"
+                          />
+                          <input
+                            type="number"
+                            min="1"
+                            step="0.01"
+                            value={opt.priceUsd}
+                            onChange={(e) =>
+                              setProdPriceOptions((prev) =>
+                                prev.map((row, rIdx) =>
+                                  rIdx === idx
+                                    ? { ...row, priceUsd: e.target.value }
+                                    : row
+                                )
+                              )
+                            }
+                            placeholder="USD"
+                            className="col-span-3 px-2 py-1 text-xs font-mono tabular-nums bg-white border border-stone-300 rounded"
+                          />
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={opt.compareUsd}
+                            onChange={(e) =>
+                              setProdPriceOptions((prev) =>
+                                prev.map((row, rIdx) =>
+                                  rIdx === idx
+                                    ? { ...row, compareUsd: e.target.value }
+                                    : row
+                                )
+                              )
+                            }
+                            placeholder="Was $"
+                            className="col-span-3 px-2 py-1 text-xs font-mono tabular-nums bg-white border border-stone-300 rounded"
+                          />
+                          <button
+                            type="button"
+                            aria-label="Remove price option"
+                            onClick={() =>
+                              setProdPriceOptions((prev) =>
+                                prev.filter((_, rIdx) => rIdx !== idx)
+                              )
+                            }
+                            className="col-span-1 p-1 text-stone-400 hover:text-red-700 cursor-pointer flex justify-center"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -6090,17 +6272,30 @@ export const PublisherStudio: React.FC<PublisherStudioProps> = ({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div>
                       <label className="block text-xs font-medium text-stone-700 mb-1">
-                        Public Desk Email (Optional — Owner login stays private)
+                        Public Desk Email
                       </label>
                       <input
                         type="email"
                         maxLength={254}
                         value={cfgContactEmail}
                         onChange={(e) => setCfgContactEmail(e.target.value)}
-                        placeholder="Optional public alias (leave blank to hide)"
+                        placeholder={DEFAULT_CONTACT_EMAIL}
+                        className="w-full px-3 py-2 text-xs font-mono bg-[#FBF9F5] border border-stone-300 rounded-lg"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-stone-700 mb-1">
+                        Public Telegram Handle / URL
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={120}
+                        value={cfgContactTelegram}
+                        onChange={(e) => setCfgContactTelegram(e.target.value)}
+                        placeholder={DEFAULT_CONTACT_TELEGRAM}
                         className="w-full px-3 py-2 text-xs font-mono bg-[#FBF9F5] border border-stone-300 rounded-lg"
                       />
                     </div>
@@ -6183,6 +6378,217 @@ export const PublisherStudio: React.FC<PublisherStudioProps> = ({
                     onChange={(e) => setCfgDefaultDisclosure(e.target.value)}
                     className="w-full px-3 py-2 text-xs bg-[#FBF9F5] border border-stone-300 rounded-lg focus:outline-none focus:border-[#9A3412]"
                   />
+                </div>
+
+                {/* Google AdSense, Ads.txt & Compliance Readiness */}
+                <div className="pt-4 border-t border-stone-200/80 space-y-4">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <div className="text-xs font-semibold text-stone-900">
+                        Google AdSense, Ads.txt &amp; Compliance Readiness
+                      </div>
+                      <div className="text-[11px] text-stone-500">
+                        Configure your AdSense publisher ID, optional manual ad slots, GDPR/ePrivacy consent banner, and download your authorized seller <span className="font-mono">ads.txt</span> file.
+                      </div>
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 text-[11px] font-semibold rounded-md border ${
+                        isValidAdSensePublisherId(
+                          normalizeAdSensePublisherId(cfgAdsensePublisherId)
+                        )
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                          : 'bg-amber-50 text-amber-800 border-amber-200'
+                      }`}
+                    >
+                      {isValidAdSensePublisherId(
+                        normalizeAdSensePublisherId(cfgAdsensePublisherId)
+                      )
+                        ? 'Publisher ID Ready'
+                        : 'Pending Publisher ID'}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label className="flex items-start gap-2.5 p-3 rounded-lg bg-[#FBF9F5] border border-stone-200 text-xs text-stone-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={cfgAdsenseEnabled}
+                        onChange={(e) => setCfgAdsenseEnabled(e.target.checked)}
+                        className="mt-0.5 accent-[#9A3412]"
+                      />
+                      <span>
+                        <strong>Enable Google AdSense</strong> — loads <span className="font-mono text-[11px]">adsbygoogle.js</span> &amp; policy-labeled ad containers once a valid <span className="font-mono text-[11px]">ca-pub-...</span> ID is saved.
+                      </span>
+                    </label>
+
+                    <label className="flex items-start gap-2.5 p-3 rounded-lg bg-[#FBF9F5] border border-stone-200 text-xs text-stone-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={cfgCookieConsentEnabled}
+                        onChange={(e) =>
+                          setCfgCookieConsentEnabled(e.target.checked)
+                        }
+                        className="mt-0.5 accent-[#9A3412]"
+                      />
+                      <span>
+                        <strong>Show GDPR / ePrivacy Cookie Consent</strong> — lets visitors accept, decline personalized ads, or customize consent preferences.
+                      </span>
+                    </label>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-xs font-medium text-stone-700 mb-1">
+                        Publisher ID (<span className="font-mono">ca-pub-...</span>)
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={32}
+                        value={cfgAdsensePublisherId}
+                        onChange={(e) =>
+                          setCfgAdsensePublisherId(e.target.value)
+                        }
+                        placeholder="ca-pub-1234567890123456"
+                        className="w-full px-3 py-2 text-xs font-mono bg-[#FBF9F5] border border-stone-300 rounded-lg focus:outline-none focus:border-[#9A3412]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-stone-700 mb-1">
+                        Blog Ad Slot ID (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={24}
+                        value={cfgAdsenseBlogSlotId}
+                        onChange={(e) =>
+                          setCfgAdsenseBlogSlotId(e.target.value)
+                        }
+                        placeholder="1234567890"
+                        className="w-full px-3 py-2 text-xs font-mono bg-[#FBF9F5] border border-stone-300 rounded-lg focus:outline-none focus:border-[#9A3412]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-stone-700 mb-1">
+                        Directory Ad Slot ID (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={24}
+                        value={cfgAdsenseDirectorySlotId}
+                        onChange={(e) =>
+                          setCfgAdsenseDirectorySlotId(e.target.value)
+                        }
+                        placeholder="0987654321"
+                        className="w-full px-3 py-2 text-xs font-mono bg-[#FBF9F5] border border-stone-300 rounded-lg focus:outline-none focus:border-[#9A3412]"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Live 6-Point AdSense Readiness Checklist */}
+                  <div className="p-3.5 rounded-xl bg-[#FBF9F5] border border-stone-200 space-y-2.5">
+                    <div className="text-[11px] font-semibold uppercase tracking-wide text-stone-700">
+                      AdSense Pre-Submission Readiness Checklist
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                      {[
+                        {
+                          label: 'Privacy & Google Ad Cookie Policy',
+                          ok: Boolean(cfgPrivacyPolicy.trim().length >= 10),
+                        },
+                        {
+                          label: 'Terms of Service & FTC Disclosures',
+                          ok: Boolean(cfgDefaultDisclosure.trim().length >= 10),
+                        },
+                        {
+                          label: 'About Us & Public Contact Channels',
+                          ok: Boolean(cfgContactEmail.trim() && cfgAboutStory.trim()),
+                        },
+                        {
+                          label: 'GDPR / ePrivacy Cookie Consent CMP',
+                          ok: cfgCookieConsentEnabled,
+                        },
+                        {
+                          label: 'Crawler Files (robots.txt & sitemap.xml)',
+                          ok: true,
+                        },
+                        {
+                          label: 'Valid ca-pub-... Publisher ID',
+                          ok: isValidAdSensePublisherId(
+                            normalizeAdSensePublisherId(cfgAdsensePublisherId)
+                          ),
+                        },
+                      ].map((check) => (
+                        <div
+                          key={check.label}
+                          className="flex items-center gap-2 text-stone-700"
+                        >
+                          {check.ok ? (
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                          ) : (
+                            <XCircle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                          )}
+                          <span>{check.label}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* 1-Click ads.txt Generator */}
+                  <div className="p-3.5 rounded-xl bg-stone-50 border border-stone-200 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-stone-900">
+                        Authorized Seller <span className="font-mono">ads.txt</span> Generator
+                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const content = buildAdsTxtContent(
+                              cfgAdsensePublisherId
+                            );
+                            void navigator.clipboard.writeText(content).then(() => {
+                              setCopiedAdsTxt(true);
+                              setTimeout(() => setCopiedAdsTxt(false), 2000);
+                            });
+                          }}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold text-stone-800 bg-white border border-stone-300 hover:border-[#9A3412] rounded-lg cursor-pointer"
+                        >
+                          {copiedAdsTxt ? (
+                            <Check className="w-3 h-3 text-emerald-600" />
+                          ) : (
+                            <Copy className="w-3 h-3 text-[#9A3412]" />
+                          )}
+                          <span>
+                            {copiedAdsTxt ? 'Copied ads.txt' : 'Copy ads.txt Line'}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const content = buildAdsTxtContent(
+                              cfgAdsensePublisherId
+                            );
+                            const blob = new Blob([content], {
+                              type: 'text/plain;charset=utf-8',
+                            });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = 'ads.txt';
+                            a.click();
+                            URL.revokeObjectURL(url);
+                          }}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold text-white bg-[#1C1917] hover:bg-[#9A3412] rounded-lg cursor-pointer"
+                        >
+                          <Download className="w-3 h-3" />
+                          <span>Download ads.txt</span>
+                        </button>
+                      </div>
+                    </div>
+                    <pre className="p-2.5 bg-white border border-stone-200 rounded-lg text-[11px] font-mono text-stone-700 overflow-x-auto">
+                      {buildAdsTxtContent(cfgAdsensePublisherId)}
+                    </pre>
+                  </div>
                 </div>
 
                 <button

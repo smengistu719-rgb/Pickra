@@ -3,8 +3,43 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pickras</title>
-  <meta name="description" content="Independent editorial blog, multi-creator store, and curated product & service affiliate directories." />
+  <title>Pickras – Editorial Blog, Creator Store &amp; Curated Directories</title>
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="description" content="Independent editorial journal, direct product storefront with promotional marketing campaigns, and curated affiliate directory across Amazon, Digistore24, Upwork, and Fiverr." />
+  <meta property="og:site_name" content="Pickras" />
+  <meta property="og:title" content="Pickras – Editorial Blog, Creator Store &amp; Curated Directories" />
+  <meta property="og:description" content="Independent editorial journal, direct product storefront with promotional marketing campaigns, and curated affiliate directory across Amazon, Digistore24, Upwork, and Fiverr." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Pickras – Editorial Blog, Creator Store &amp; Curated Directories" />
+  <meta name="twitter:description" content="Independent editorial journal, direct product storefront with promotional marketing campaigns, and curated affiliate directory across Amazon, Digistore24, Upwork, and Fiverr." />
+  <meta name="google-adsense-account" content="" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "name": "Pickras",
+          "description": "Independent editorial publication, multi-creator store, and curated product and service affiliate directories.",
+          "email": "getservices2024@gmail.com",
+          "sameAs": ["https://t.me/SMengistu"],
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer support",
+            "email": "getservices2024@gmail.com",
+            "url": "https://t.me/SMengistu",
+            "availableLanguage": ["English"]
+          }
+        },
+        {
+          "@type": "WebSite",
+          "name": "Pickras",
+          "description": "Independent editorial journal, direct product storefront with promotional marketing campaigns, and curated affiliate directory."
+        }
+      ]
+    }
+  </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='7' fill='%239A3412'/%3E%3Cpath d='M10 24V8h7c2.5 0 4.5 1.5 4.5 4s-2 4-4.5 4H14v8h-4zm4-11h2.8c1 0 1.8-.6 1.8-1.5s-.8-1.5-1.8-1.5H14v3z' fill='%23FDFBF7'/%3E%3C/svg%3E" />
   
   <!-- Fonts matching live app -->
@@ -115,9 +150,24 @@
         <button type="button" onclick="switchTab('about')" id="nav-btn-about" class="py-1 border-b-2 border-transparent hover:text-stone-900 transition-colors cursor-pointer whitespace-nowrap shrink-0">
           About Us
         </button>
-        <button type="button" onclick="switchTab('contact')" id="nav-btn-contact" class="py-1 border-b-2 border-transparent hover:text-stone-900 transition-colors cursor-pointer whitespace-nowrap shrink-0">
-          Contact Us
-        </button>
+        <div id="contact-dropdown-wrap" class="relative">
+          <button type="button" onclick="toggleContactDropdown()" id="nav-btn-contact" aria-expanded="false" class="inline-flex items-center gap-1 py-1 border-b-2 border-transparent hover:text-stone-900 transition-colors cursor-pointer whitespace-nowrap shrink-0">
+            <span>Contact Us</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+          </button>
+          <div id="contact-dropdown-menu" class="hidden absolute right-0 mt-2 w-72 bg-white border border-stone-200 rounded-xl shadow-lg p-2 z-50 space-y-1 text-left">
+            <div class="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-stone-400">Direct Contact Channels</div>
+            <a href="mailto:getservices2024@gmail.com" onclick="toggleContactDropdown(false)" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-stone-900 bg-[#FBF9F5] hover:bg-[#9A3412] hover:text-white transition-colors">
+              <span>Email: getservices2024@gmail.com</span>
+            </a>
+            <a href="https://t.me/SMengistu" target="_blank" rel="noopener noreferrer" onclick="toggleContactDropdown(false)" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-stone-900 bg-sky-50 hover:bg-sky-600 hover:text-white transition-colors">
+              <span>Telegram: t.me/SMengistu</span>
+            </a>
+            <button type="button" onclick="toggleContactDropdown(false); switchTab('contact');" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold text-[#9A3412] hover:bg-[#F3EFE8] transition-colors cursor-pointer">
+              <span>Open Contact &amp; Support Page &rarr;</span>
+            </button>
+          </div>
+        </div>
       </nav>
 
       <!-- Zone 3: Role-Appropriate Primary Action -->
@@ -149,6 +199,8 @@
       <button type="button" onclick="switchTab('services')" id="mob-nav-services" class="whitespace-nowrap shrink-0 hover:text-stone-900">Service Affiliate</button>
       <button type="button" onclick="switchTab('about')" id="mob-nav-about" class="whitespace-nowrap shrink-0 hover:text-stone-900">About Us</button>
       <button type="button" onclick="switchTab('contact')" id="mob-nav-contact" class="whitespace-nowrap shrink-0 hover:text-stone-900">Contact Us</button>
+      <button type="button" onclick="switchTab('privacy')" id="mob-nav-privacy" class="whitespace-nowrap shrink-0 hover:text-stone-900">Privacy</button>
+      <button type="button" onclick="switchTab('terms')" id="mob-nav-terms" class="whitespace-nowrap shrink-0 hover:text-stone-900">Terms</button>
       <button type="button" onclick="switchTab('admin')" id="mob-nav-admin" class="whitespace-nowrap shrink-0 hover:text-[#9A3412] text-amber-900 font-semibold">Admin Studio</button>
     </div>
   </header>
@@ -280,14 +332,30 @@
             </select>
           </div>
 
-          <div class="flex items-center gap-3">
+          <div class="flex flex-wrap items-center gap-3">
             <select id="store-sort-select" onchange="renderStoreGoods()" class="px-3 py-2 text-xs font-medium bg-white border border-stone-200 rounded-lg text-stone-700 focus:outline-none focus:border-[#9A3412] cursor-pointer">
               <option value="featured">Featured First</option>
               <option value="price-asc">Price: Low to High</option>
               <option value="price-desc">Price: High to Low</option>
               <option value="name">Alphabetical</option>
             </select>
-            <div class="relative w-full sm:w-56">
+            <select id="store-price-select" onchange="renderStoreGoods()" aria-label="Filter store products by price range" class="px-3 py-2 text-xs font-medium bg-white border border-stone-200 rounded-lg text-stone-700 focus:outline-none focus:border-[#9A3412] cursor-pointer">
+              <option value="all">All Prices</option>
+              <option value="under_25">Under $25</option>
+              <option value="25_50">$25 &ndash; $50</option>
+              <option value="50_100">$50 &ndash; $100</option>
+              <option value="100_250">$100 &ndash; $250</option>
+              <option value="over_250">$250+</option>
+            </select>
+            <select id="store-currency-select" onchange="setDisplayCurrency(this.value)" aria-label="Select display currency" class="px-3 py-2 text-xs font-mono font-medium bg-[#F3EFE8] border border-stone-200 rounded-lg text-stone-800 focus:outline-none focus:border-[#9A3412] cursor-pointer">
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (&euro;)</option>
+              <option value="GBP">GBP (&pound;)</option>
+              <option value="ETB">ETB (Br)</option>
+              <option value="CAD">CAD (CA$)</option>
+              <option value="AUD">AUD (A$)</option>
+            </select>
+            <div class="relative w-full sm:w-52">
               <svg class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
               <input type="search" id="store-search-input" oninput="handleStoreSearch(this.value)" placeholder="Search store goods..." class="w-full pl-8 pr-3 py-2 text-xs bg-white border border-stone-200 rounded-lg focus:outline-none focus:border-[#9A3412]" />
             </div>
@@ -335,6 +403,22 @@
               <option value="Digistore24">Digistore24</option>
               <option value="Gumroad">Gumroad</option>
             </select>
+            <select id="prod-aff-price-select" onchange="renderProductAffiliates()" aria-label="Filter affiliate products by price range" class="px-3 py-2 text-xs font-medium bg-white border border-stone-200 rounded-lg text-stone-700 focus:outline-none focus:border-[#9A3412] cursor-pointer">
+              <option value="all">All Prices</option>
+              <option value="under_25">Under $25</option>
+              <option value="25_50">$25 &ndash; $50</option>
+              <option value="50_100">$50 &ndash; $100</option>
+              <option value="100_250">$100 &ndash; $250</option>
+              <option value="over_250">$250+</option>
+            </select>
+            <select id="prod-aff-currency-select" onchange="setDisplayCurrency(this.value)" aria-label="Select display currency" class="px-3 py-2 text-xs font-mono font-medium bg-[#F3EFE8] border border-stone-200 rounded-lg text-stone-800 focus:outline-none focus:border-[#9A3412] cursor-pointer">
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (&euro;)</option>
+              <option value="GBP">GBP (&pound;)</option>
+              <option value="ETB">ETB (Br)</option>
+              <option value="CAD">CAD (CA$)</option>
+              <option value="AUD">AUD (A$)</option>
+            </select>
           </div>
 
           <div class="relative w-full sm:w-64">
@@ -371,11 +455,27 @@
 
         <!-- Filter Toolbar -->
         <div class="mt-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-stone-200">
-          <div class="flex items-center gap-3">
+          <div class="flex flex-wrap items-center gap-3">
             <select id="service-aff-platform-select" onchange="handleServiceAffPlatformChange(this.value)" class="px-3 py-2 text-xs font-medium bg-white border border-stone-200 rounded-lg text-stone-700 focus:outline-none focus:border-[#9A3412] cursor-pointer">
               <option value="All">All Freelance Platforms</option>
               <option value="Upwork">Upwork</option>
               <option value="Fiverr">Fiverr</option>
+            </select>
+            <select id="service-aff-price-select" onchange="renderServiceAffiliates()" aria-label="Filter service offers by price range" class="px-3 py-2 text-xs font-medium bg-white border border-stone-200 rounded-lg text-stone-700 focus:outline-none focus:border-[#9A3412] cursor-pointer">
+              <option value="all">All Prices</option>
+              <option value="under_25">Under $25</option>
+              <option value="25_50">$25 &ndash; $50</option>
+              <option value="50_100">$50 &ndash; $100</option>
+              <option value="100_250">$100 &ndash; $250</option>
+              <option value="over_250">$250+</option>
+            </select>
+            <select id="service-aff-currency-select" onchange="setDisplayCurrency(this.value)" aria-label="Select display currency" class="px-3 py-2 text-xs font-mono font-medium bg-[#F3EFE8] border border-stone-200 rounded-lg text-stone-800 focus:outline-none focus:border-[#9A3412] cursor-pointer">
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (&euro;)</option>
+              <option value="GBP">GBP (&pound;)</option>
+              <option value="ETB">ETB (Br)</option>
+              <option value="CAD">CAD (CA$)</option>
+              <option value="AUD">AUD (A$)</option>
             </select>
             <span class="text-xs text-stone-500 font-mono">Verified Specialist Referral Links</span>
           </div>
@@ -439,14 +539,22 @@
         </div>
 
         <!-- Prompt to Contact -->
-        <div class="p-6 bg-[#F5F2EB] rounded-xl border border-stone-200/90 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="p-6 bg-[#F5F2EB] rounded-xl border border-stone-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h4 class="font-serif font-medium text-stone-900">Have an inquiry or editorial tip?</h4>
             <p class="text-xs text-stone-600">Our dispatch team replies to all verified reader inquiries within one business day.</p>
           </div>
-          <button onclick="switchTab('contact')" class="px-5 py-2.5 bg-[#9A3412] hover:bg-[#7C2D12] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap">
-            Open Contact Desk &rarr;
-          </button>
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <a href="mailto:getservices2024@gmail.com" class="px-4 py-2.5 bg-white border border-stone-300 hover:border-[#9A3412] text-stone-900 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap">
+              Email Us &middot; getservices2024@gmail.com
+            </a>
+            <a href="https://t.me/SMengistu" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold rounded-lg transition-colors whitespace-nowrap">
+              Telegram &middot; t.me/SMengistu
+            </a>
+            <button onclick="switchTab('contact')" class="px-5 py-2.5 bg-[#9A3412] hover:bg-[#7C2D12] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap">
+              Open Contact Desk &rarr;
+            </button>
+          </div>
         </div>
       </section>
     </div>
@@ -468,6 +576,22 @@
           <p class="mt-2 text-sm text-stone-600 leading-relaxed">
             Questions about a Store order, digital download, creator seller account, affiliate partnership, or a confidential privacy/data matter? Send a direct encrypted inquiry to the Pickras team.
           </p>
+        </div>
+
+        <!-- Direct Contact Channels (Clickable Email & Telegram Buttons) -->
+        <div class="max-w-2xl bg-white border border-stone-200/90 rounded-2xl p-6 shadow-2xs space-y-4">
+          <div>
+            <h2 class="font-serif text-lg font-medium text-stone-900">Direct Contact Channels</h2>
+            <p class="text-xs text-stone-600 mt-1">Click either button below to email our support desk or start a direct Telegram conversation.</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <a href="mailto:getservices2024@gmail.com" class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#9A3412] hover:bg-[#7C2D12] text-white text-xs font-semibold rounded-lg transition-colors">
+              <span>Email: getservices2024@gmail.com</span>
+            </a>
+            <a href="https://t.me/SMengistu" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold rounded-lg transition-colors">
+              <span>Telegram: t.me/SMengistu</span>
+            </a>
+          </div>
         </div>
 
         <div class="max-w-2xl bg-white border border-stone-200/90 rounded-2xl p-6 sm:p-8 shadow-2xs">
@@ -547,6 +671,107 @@
             <h3 class="font-serif text-base font-semibold text-stone-900">03. Zero-Exposure Security Model</h3>
             <p class="text-xs text-stone-600 leading-relaxed">
               Site administration is protected cryptographically via SHA-256 tokens and Firebase Security Rules. Internal credentials are never exposed in client bundles or public repositories.
+            </p>
+          </div>
+          <div class="bg-white p-6 rounded-xl border border-stone-200 space-y-2">
+            <h3 class="font-serif text-base font-semibold text-stone-900">04. Google AdSense &amp; Third-Party Ad Cookies</h3>
+            <p class="text-xs text-stone-600 leading-relaxed">
+              Third-party vendors, including Google, use cookies (such as Google AdSense and DoubleClick cookies) to serve ads based on a visitor&apos;s prior visits to Pickras or other websites. You may opt out of personalized advertising by visiting
+              <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#9A3412] hover:underline">Google Ads Settings</a>
+              or
+              <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#9A3412] hover:underline">AboutAds.info Choices</a>.
+            </p>
+          </div>
+          <div class="bg-white p-6 rounded-xl border border-stone-200 space-y-3">
+            <h3 class="font-serif text-base font-semibold text-stone-900">05. GDPR, CCPA &amp; Cookie Consent Controls</h3>
+            <p class="text-xs text-stone-600 leading-relaxed">
+              Visitors in the EEA, UK, California, and worldwide may access, update, or request deletion of inquiry and order data, or adjust advertising and analytics cookie preferences at any time.
+            </p>
+            <div class="flex flex-wrap items-center gap-4 text-xs">
+              <button type="button" onclick="openCookieConsentBanner()" class="font-semibold text-[#9A3412] hover:underline cursor-pointer">
+                Manage Cookie Preferences &rarr;
+              </button>
+              <button type="button" onclick="switchTab('terms')" class="font-semibold text-stone-700 hover:underline cursor-pointer">
+                Read Terms of Service &amp; Disclosures &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- MODULE 7B: TERMS, EDITORIAL STANDARDS & AD DISCLOSURES   -->
+    <!-- ======================================================== -->
+    <div id="view-terms" class="hidden">
+      <section class="max-w-[1120px] mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-10">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-stone-200/90">
+          <div class="max-w-3xl">
+            <div class="text-xs font-mono uppercase tracking-widest text-[#9A3412] font-semibold">
+              Terms of Service, Editorial Standards &amp; Disclosures
+            </div>
+            <h1 class="font-serif text-3xl font-medium text-stone-900 mt-1">
+              Publishing Guidelines, Store Terms &amp; Advertising Transparency
+            </h1>
+            <p class="mt-2 text-sm text-stone-600 leading-relaxed">
+              Clear rules governing original journalism, direct storefront sales, digital license usage, affiliate partnerships, and Google AdSense placements on Pickras.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button type="button" onclick="switchTab('privacy')" class="px-4 py-2 text-xs font-semibold text-stone-900 bg-white border border-stone-300 hover:border-[#9A3412] rounded-lg transition-colors cursor-pointer">
+              Privacy &amp; Ad Cookie Policy
+            </button>
+            <button type="button" onclick="switchTab('contact')" class="px-4 py-2 text-xs font-semibold text-white bg-[#1C1917] hover:bg-[#9A3412] rounded-lg transition-colors cursor-pointer">
+              Contact Support Desk
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-stone-700">
+          <div class="bg-white p-6 rounded-2xl border border-stone-200/90 space-y-2">
+            <div class="text-xs font-medium text-[#9A3412]">01. Acceptance of Terms</div>
+            <h2 class="font-serif text-lg font-medium text-stone-900">Platform Use &amp; Eligibility</h2>
+            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+              By accessing Pickras—including the Editorial Blog, Store, Product Affiliate directory, and Service Affiliate directory—you agree to these Terms of Service and applicable laws.
+            </p>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border border-stone-200/90 space-y-2">
+            <div class="text-xs font-medium text-[#9A3412]">02. Editorial Independence</div>
+            <h2 class="font-serif text-lg font-medium text-stone-900">Original Journalism &amp; Quality Standards</h2>
+            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+              Pickras publishes original field guides, technical essays, and hardware evaluations written for practical reader value. All commercial or affiliate relationships are disclosed transparently.
+            </p>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border border-stone-200/90 space-y-2">
+            <div class="text-xs font-medium text-[#9A3412]">03. Advertising &amp; FTC Affiliate Disclosure</div>
+            <h2 class="font-serif text-lg font-medium text-stone-900">Ad Labeling &amp; Partner Merchants</h2>
+            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+              Display ads served through Google AdSense are separated from editorial prose and clearly labeled &ldquo;Advertisement&rdquo;. External purchases on Amazon, Digistore24, Fiverr, or Upwork are governed by each merchant&apos;s policies.
+            </p>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border border-stone-200/90 space-y-2">
+            <div class="text-xs font-medium text-[#9A3412]">04. Pickras Store &amp; Digital Licensing</div>
+            <h2 class="font-serif text-lg font-medium text-stone-900">Direct Orders, Fulfillment &amp; Refunds</h2>
+            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+              Direct Store orders support guest and authenticated checkout. Digital files unlocked through the vault are licensed to the purchasing customer for personal or single-team use unless an Agency tier is purchased.
+            </p>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border border-stone-200/90 space-y-2">
+            <div class="text-xs font-medium text-[#9A3412]">05. Creator Sellers &amp; Prohibited Content</div>
+            <h2 class="font-serif text-lg font-medium text-stone-900">Moderation, Safety &amp; Zero Abuse</h2>
+            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+              Seller submissions undergo admin review before public listing. Counterfeit items, adult or illegal content, malware executables, automated scraping, or invalid ad-click manipulation are strictly prohibited.
+            </p>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border border-stone-200/90 space-y-2">
+            <div class="text-xs font-medium text-[#9A3412]">06. Copyright, DMCA &amp; Resolution</div>
+            <h2 class="font-serif text-lg font-medium text-stone-900">Intellectual Property &amp; Contact</h2>
+            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+              To report a copyright concern, dispute a listing, or request a legal correction, reach our support desk at
+              <a href="mailto:getservices2024@gmail.com" class="font-semibold text-[#9A3412] hover:underline">getservices2024@gmail.com</a>
+              or
+              <a href="https://t.me/SMengistu" target="_blank" rel="noopener noreferrer" class="font-semibold text-sky-700 hover:underline">t.me/SMengistu</a>.
             </p>
           </div>
         </div>
@@ -1107,31 +1332,81 @@
               </div>
             </div>
 
+            <!-- Google AdSense, Ads.txt & Compliance Readiness -->
+            <div class="p-5 bg-[#FDFBF7] border border-stone-200 rounded-xl space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 class="font-serif text-base font-semibold text-stone-900">Google AdSense, Ads.txt &amp; Compliance Readiness</h4>
+                  <p class="text-xs text-stone-500">Manage AdSense Publisher ID, GDPR/ePrivacy consent banner, and download your authorized <code class="font-mono">ads.txt</code> file.</p>
+                </div>
+                <span id="int-adsense-status-pill" class="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-amber-50 text-amber-800 border border-amber-200">
+                  Pending Publisher ID
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                <label class="flex items-start gap-2.5 p-3 bg-white border border-stone-200 rounded-lg cursor-pointer">
+                  <input type="checkbox" id="int-adsense-enabled" class="mt-0.5 accent-[#9A3412]" />
+                  <span><strong>Enable Google AdSense</strong> &mdash; injects <code class="font-mono">adsbygoogle.js</code> once a valid <code class="font-mono">ca-pub-...</code> ID is saved.</span>
+                </label>
+                <label class="flex items-start gap-2.5 p-3 bg-white border border-stone-200 rounded-lg cursor-pointer">
+                  <input type="checkbox" id="int-cookie-consent-enabled" checked class="mt-0.5 accent-[#9A3412]" />
+                  <span><strong>Show GDPR / ePrivacy Cookie Consent Banner</strong> &mdash; lets visitors accept, choose essential only, or customize ad preferences.</span>
+                </label>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div>
+                  <label class="block font-semibold text-stone-700 mb-1">Publisher ID (ca-pub-...)</label>
+                  <input type="text" id="int-adsense-pub-id" placeholder="ca-pub-1234567890123456" oninput="updateIntegratedAdsTxtPreview()" class="w-full p-2.5 bg-white border border-stone-300 rounded-lg font-mono focus:outline-none focus:border-[#9A3412]" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-stone-700 mb-1">Blog Ad Slot ID (Optional)</label>
+                  <input type="text" id="int-adsense-blog-slot" placeholder="1234567890" class="w-full p-2.5 bg-white border border-stone-300 rounded-lg font-mono focus:outline-none focus:border-[#9A3412]" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-stone-700 mb-1">Directory Ad Slot ID (Optional)</label>
+                  <input type="text" id="int-adsense-dir-slot" placeholder="0987654321" class="w-full p-2.5 bg-white border border-stone-300 rounded-lg font-mono focus:outline-none focus:border-[#9A3412]" />
+                </div>
+              </div>
+
+              <div class="p-3 bg-white border border-stone-200 rounded-lg space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-stone-900">Authorized Seller <code class="font-mono">ads.txt</code> Generator</span>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="copyIntegratedAdsTxt()" class="px-2.5 py-1 text-[11px] font-semibold bg-stone-100 hover:bg-stone-200 text-stone-800 rounded border border-stone-300 cursor-pointer">Copy ads.txt Line</button>
+                    <button type="button" onclick="downloadIntegratedAdsTxt()" class="px-2.5 py-1 text-[11px] font-semibold bg-[#1C1917] hover:bg-[#9A3412] text-white rounded cursor-pointer">Download ads.txt</button>
+                  </div>
+                </div>
+                <pre id="int-adstxt-preview" class="p-2 bg-[#FBF9F5] border border-stone-200 rounded text-[11px] font-mono text-stone-700 overflow-x-auto"># Enter your Google AdSense ca-pub-XXXXXXXXXXXXXXXX Publisher ID above to generate your ads.txt line.</pre>
+              </div>
+            </div>
+
             <!-- Pre-Flight Checklist Card -->
             <div class="p-5 bg-[#F5F2EB] border border-stone-300/80 rounded-xl space-y-3">
               <div class="font-serif font-medium text-stone-900 text-sm flex items-center gap-2">
                 <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                <span>Production Hosting &amp; Domain Pre-Flight Checklist</span>
+                <span>Production Hosting &amp; AdSense Pre-Flight Checklist</span>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-stone-600">
                 <div class="p-3 bg-white rounded-lg border border-stone-200/80">
-                  <strong class="text-stone-900 block mb-0.5">1. SPA 200 Rewrites</strong>
-                  Configured in <code class="font-mono text-[10px]">public/_redirects</code> and <code class="font-mono text-[10px]">netlify.toml</code>. Zero 404s on page refresh.
+                  <strong class="text-stone-900 block mb-0.5">1. Crawlers &amp; Sitemap</strong>
+                  <code class="font-mono text-[10px]">robots.txt</code>, <code class="font-mono text-[10px]">sitemap.xml</code>, and <code class="font-mono text-[10px]">ads.txt</code> ready for root domain deployment.
                 </div>
                 <div class="p-3 bg-white rounded-lg border border-stone-200/80">
-                  <strong class="text-stone-900 block mb-0.5">2. Security Rules</strong>
-                  Deployed in Cloud Firestore with zero-exposure SHA-256 tokens protecting owner credentials.
+                  <strong class="text-stone-900 block mb-0.5">2. Policy &amp; Cookie CMP</strong>
+                  Privacy Policy (with Google DART cookie disclosure), Terms &amp; Disclosures, and GDPR Cookie Consent active.
                 </div>
                 <div class="p-3 bg-white rounded-lg border border-stone-200/80">
-                  <strong class="text-stone-900 block mb-0.5">3. Authorized Domains</strong>
-                  Add your domain under Firebase Console &rarr; Authentication &rarr; Settings &rarr; Authorized Domains.
+                  <strong class="text-stone-900 block mb-0.5">3. Security &amp; Domains</strong>
+                  Add your domain under Firebase Console &rarr; Auth &rarr; Authorized Domains and deploy updated Firestore rules.
                 </div>
               </div>
             </div>
 
             <div class="pt-2">
-              <button onclick="showToast('Website configuration saved')" class="px-5 py-2.5 bg-[#9A3412] hover:bg-[#7C2D12] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer">
-                Save Website Settings
+              <button onclick="saveIntegratedAdSenseSettings()" class="px-5 py-2.5 bg-[#9A3412] hover:bg-[#7C2D12] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer">
+                Save Website &amp; AdSense Settings
               </button>
             </div>
           </div>
@@ -1190,8 +1465,20 @@
           <button type="button" onclick="switchTab('contact')" class="hover:text-stone-900 cursor-pointer whitespace-nowrap shrink-0">
             Contact Us
           </button>
+          <a href="mailto:getservices2024@gmail.com" class="px-2.5 py-1 text-[11px] font-medium text-stone-800 bg-white border border-stone-200 hover:border-[#9A3412] hover:text-[#9A3412] rounded-md transition-colors whitespace-nowrap shrink-0">
+            getservices2024@gmail.com
+          </a>
+          <a href="https://t.me/SMengistu" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 text-[11px] font-medium text-sky-800 bg-white border border-sky-200 hover:bg-sky-600 hover:text-white rounded-md transition-colors whitespace-nowrap shrink-0">
+            t.me/SMengistu
+          </a>
           <button type="button" onclick="switchTab('privacy')" class="hover:text-stone-900 cursor-pointer whitespace-nowrap shrink-0">
             Privacy &amp; Data Policy
+          </button>
+          <button type="button" onclick="switchTab('terms')" class="hover:text-stone-900 cursor-pointer whitespace-nowrap shrink-0">
+            Terms &amp; Disclosures
+          </button>
+          <button type="button" onclick="openCookieConsentBanner()" class="hover:text-stone-900 cursor-pointer whitespace-nowrap shrink-0">
+            Cookie Settings
           </button>
           <button type="button" onclick="switchTab('contact', 'privacy_issue')" class="text-[#9A3412] hover:text-stone-900 font-medium cursor-pointer whitespace-nowrap shrink-0">
             Report Private Issue
@@ -1204,6 +1491,63 @@
       </div>
     </div>
   </footer>
+
+  <!-- ======================================================== -->
+  <!-- GDPR / ePrivacy COOKIE & AD CONSENT BANNER               -->
+  <!-- ======================================================== -->
+  <aside id="cookie-consent-banner" aria-label="Cookie and Advertising Preferences" class="hidden fixed bottom-4 left-4 right-4 z-50 max-w-3xl mx-auto bg-white border border-stone-300 shadow-2xl rounded-2xl p-5 sm:p-6 text-stone-800">
+    <div class="space-y-1.5">
+      <div class="text-xs font-semibold uppercase tracking-wide text-[#9A3412]">Cookie &amp; Advertising Transparency</div>
+      <h2 class="font-serif text-base sm:text-lg font-medium text-stone-900 leading-snug">Your privacy choices on Pickras</h2>
+      <p class="text-xs text-stone-600 leading-relaxed">
+        Pickras uses essential storage for shopping bag checkout and currency preference, plus optional cookies for analytics and Google AdSense advertising. Third-party vendors, including Google, may use cookies to serve ads based on your visits.
+        <button type="button" onclick="closeCookieConsentBanner(); switchTab('privacy')" class="font-semibold text-[#9A3412] hover:underline cursor-pointer">Privacy &amp; Cookie Policy</button>
+        &middot;
+        <button type="button" onclick="closeCookieConsentBanner(); switchTab('terms')" class="font-semibold text-stone-700 hover:underline cursor-pointer">Terms &amp; Disclosures</button>
+      </p>
+    </div>
+
+    <div id="cookie-customize-panel" class="hidden mt-4 pt-4 border-t border-stone-200 space-y-2.5 text-xs">
+      <div class="flex items-center justify-between gap-4 p-3 rounded-xl bg-[#FBF9F5] border border-stone-200">
+        <div>
+          <div class="font-semibold text-stone-900">Strictly Necessary Storage</div>
+          <div class="text-[11px] text-stone-500">Required for shopping bag, currency formatting, and security. Always active.</div>
+        </div>
+        <span class="px-2 py-1 text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-md shrink-0">Always On</span>
+      </div>
+      <label class="flex items-center justify-between gap-4 p-3 rounded-xl bg-[#FBF9F5] border border-stone-200 cursor-pointer">
+        <div>
+          <div class="font-semibold text-stone-900">Performance &amp; Editorial Analytics</div>
+          <div class="text-[11px] text-stone-500">Measures aggregated readership engagement across essays and storefront items.</div>
+        </div>
+        <input type="checkbox" id="cookie-pref-analytics" checked class="w-4 h-4 accent-[#9A3412]" />
+      </label>
+      <label class="flex items-center justify-between gap-4 p-3 rounded-xl bg-[#FBF9F5] border border-stone-200 cursor-pointer">
+        <div>
+          <div class="font-semibold text-stone-900">Google AdSense &amp; Personalized Advertising</div>
+          <div class="text-[11px] text-stone-500">Allows Google and partners to serve relevant ads; when off, only non-personalized ads may appear.</div>
+        </div>
+        <input type="checkbox" id="cookie-pref-advertising" checked class="w-4 h-4 accent-[#9A3412]" />
+      </label>
+    </div>
+
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-2.5">
+      <button type="button" onclick="toggleCookieCustomizePanel()" class="px-3 py-2 text-xs font-medium text-stone-700 hover:text-stone-900 border border-stone-300 rounded-lg hover:bg-stone-50 cursor-pointer">
+        Customize Cookies
+      </button>
+      <div class="flex flex-wrap items-center gap-2 ml-auto">
+        <button type="button" onclick="commitCookieConsent(false, false)" class="px-3.5 py-2 text-xs font-medium text-stone-800 bg-[#F3EFE8] hover:bg-stone-200 rounded-lg cursor-pointer">
+          Essential Only
+        </button>
+        <button type="button" id="cookie-save-custom-btn" onclick="saveCustomCookieConsent()" class="hidden px-4 py-2 text-xs font-semibold text-white bg-stone-800 hover:bg-stone-900 rounded-lg cursor-pointer">
+          Save Preferences
+        </button>
+        <button type="button" onclick="commitCookieConsent(true, true)" class="px-4 py-2 text-xs font-semibold text-white bg-[#9A3412] hover:bg-[#7C2D12] rounded-lg cursor-pointer">
+          Accept All
+        </button>
+      </div>
+    </div>
+  </aside>
 
   <!-- ======================================================== -->
   <!-- MODAL: ARTICLE READER                                    -->
@@ -1238,10 +1582,12 @@
         <div>
           <span id="prod-modal-badge" class="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-[#9A3412] text-white font-semibold">Direct Edition</span>
           <h2 id="prod-modal-title" class="font-serif text-2xl font-medium text-stone-900 mt-1">Product Title</h2>
-          <div class="mt-1 flex items-baseline gap-2">
-            <span id="prod-modal-price" class="text-xl font-bold text-stone-900">$0.00</span>
-            <span id="prod-modal-compare" class="text-xs text-stone-400 line-through"></span>
+          <div class="mt-1 flex items-baseline gap-2 flex-wrap">
+            <span id="prod-modal-price" class="text-xl font-bold text-stone-900 tabular-nums">$0.00</span>
+            <span id="prod-modal-compare" class="text-xs text-stone-400 line-through tabular-nums"></span>
+            <span id="prod-modal-option-label" class="text-xs font-medium text-[#9A3412]"></span>
           </div>
+          <div id="prod-modal-options" class="mt-3"></div>
         </div>
         <button onclick="closeProductModal()" class="p-2 text-stone-400 hover:text-stone-700 hover:bg-stone-200/60 rounded-full transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -1285,9 +1631,19 @@
         <h3 class="font-serif text-lg font-medium text-stone-900">Your Bag</h3>
         <span id="cart-drawer-count" class="text-xs font-mono bg-stone-100 text-stone-700 px-2 py-0.5 rounded">0 items</span>
       </div>
-      <button onclick="toggleCartDrawer(false)" class="p-1 text-stone-400 hover:text-stone-700 rounded-lg">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-      </button>
+      <div class="flex items-center gap-2">
+        <select id="cart-currency-select" onchange="setDisplayCurrency(this.value)" aria-label="Display currency" class="px-2 py-1 text-[11px] font-mono bg-[#F3EFE8] border border-stone-200 rounded text-stone-800 cursor-pointer">
+          <option value="USD">USD</option>
+          <option value="EUR">EUR</option>
+          <option value="GBP">GBP</option>
+          <option value="ETB">ETB</option>
+          <option value="CAD">CAD</option>
+          <option value="AUD">AUD</option>
+        </select>
+        <button onclick="toggleCartDrawer(false)" class="p-1 text-stone-400 hover:text-stone-700 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
     </div>
 
     <!-- Free Shipping Progress -->
@@ -1503,6 +1859,56 @@ Whenever a task repeats more than three times—whether preparing diagrams, veri
 
 ### Write One-Page Specifications With Explicit Non-Goals
 Great collaborators do their sharpest work when scope boundaries are unmistakable. State the core objective in two sentences, list concrete deliverables, attach two visual references, and explicitly note what is out of scope before work begins.`
+      },
+      {
+        id: 'seed_post_desk_acoustics_audit',
+        title: 'Ergonomic Desk Acoustics and Deep-Work Hardware: A Long-Term Studio Audit',
+        category: 'Hardware & Gear',
+        readTime: '8 min read',
+        date: 'October 8, 2026',
+        summary: 'Measuring ambient room decay, mechanical switch resonance, and display lighting ergonomics across 200 hours of daily writing and audio editing.',
+        imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
+        content: `Subtle environmental friction—an oscillating fan hum, sharp keyboard ping, or uneven screen glare—rarely stops a project outright, yet it quietly drains focus over a six-hour afternoon.
+
+### 01. Controlling High-Frequency Reflections Near the Desk
+A heavy wool felt desk mat combined with a bookshelf of staggered hardcover volumes behind the desk cuts early mid-band slap echo without altering the room visually.
+
+> "Calm workspaces do not look like sound stages; they combine soft natural textiles with solid mass where hands and instruments rest."
+
+### 02. Open-Back Monitoring Without Ear Fatigue
+Switching to open-back planar magnetic drivers at low monitoring levels preserved transient detail in dialogue and ambient tracks across full writing days.`
+      },
+      {
+        id: 'seed_post_digital_product_licensing',
+        title: 'Designing Resilient Digital Product Bundles and Multi-Seat Licensing That Buyers Trust',
+        category: 'Digital Systems',
+        readTime: '7 min read',
+        date: 'October 4, 2026',
+        summary: 'Why transparent license tiers, clean documentation, and instant post-purchase vault delivery outperform aggressive upsell funnels.',
+        imageUrl: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
+        content: `Independent creators selling templates, audio LUT packs, spreadsheets, and technical manuals often treat licensing as an afterthought. Clear tier architecture solves both customer hesitation and support overhead before checkout happens.
+
+### 01. Separating Core Utility From Team Seat Permissions
+Price tiers work best when every tier feels complete on its own terms, expanding collaboration rights and commercial client usage cleanly as teams grow.
+
+### 02. Protecting Creator Files Until Verified Fulfillment
+Storing commercial archives inside a protected fulfillment vault ensures links cannot be scraped indiscriminately while allowing verified buyers to re-download updates anytime.`
+      },
+      {
+        id: 'seed_post_evaluating_freelancers',
+        title: 'How to Evaluate Specialist Freelancers for Technical and Editorial Projects Without Guesswork',
+        category: 'Creator Economy',
+        readTime: '6 min read',
+        date: 'September 29, 2026',
+        summary: 'A structured vetting checklist for reviewing portfolios, scoping fixed milestones, and verifying delivery quality across global service marketplaces.',
+        imageUrl: 'https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=800&q=80',
+        content: `Commissioning external engineering, brand typography, or conversion audits can accelerate an independent publication by months when evaluation criteria are explicit from the start.
+
+### 01. Inspect Live Case Studies Over Static Mockups
+Ask candidates to walk through one shipped project resembling your target problem and explain the trade-offs, constraints, and measurable outcomes.
+
+### 02. Define Acceptance Criteria in Plain Checklists
+Agree in writing on deliverable formats, speed targets, revision windows, and source-file ownership before kickoff.`
       }
     ];
 
@@ -1515,6 +1921,11 @@ Great collaborators do their sharpest work when scope boundaries are unmistakabl
         category: 'Print & Desk Editions',
         priceCents: 6800,
         compareAtCents: 8400,
+        priceOptions: [
+          { id: 'journal_only', label: 'Journal Only', priceCents: 3800, compareAtCents: 4600 },
+          { id: 'journal_pen', label: 'Journal + Brass Pen', priceCents: 6800, compareAtCents: 8400 },
+          { id: 'collector_duo', label: '2x Collector Bundle', priceCents: 11800, compareAtCents: 15200 }
+        ],
         stockCount: 38,
         badge: 'First Pressing',
         imageUrl: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=800&q=80',
@@ -1537,6 +1948,11 @@ Great collaborators do their sharpest work when scope boundaries are unmistakabl
         category: 'Studio Hardware',
         priceCents: 11800,
         compareAtCents: 14500,
+        priceOptions: [
+          { id: 'tray_solo', label: 'Aluminum Tray Solo', priceCents: 7800, compareAtCents: 9500 },
+          { id: 'full_valet', label: 'Tray + Walnut Dock', priceCents: 11800, compareAtCents: 14500 },
+          { id: 'studio_pair', label: 'Dual Desk Studio Set', priceCents: 21500, compareAtCents: 26500 }
+        ],
         stockCount: 22,
         badge: 'Direct Exclusive',
         imageUrl: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80',
@@ -1549,7 +1965,7 @@ Great collaborators do their sharpest work when scope boundaries are unmistakabl
         ],
         delivery: 'Ships directly in plastic-free molded pulp packaging within 2 business days',
         contactChannel: 'telegram',
-        contactTelegram: 'pickras_studio'
+        contactTelegram: 't.me/SMengistu'
       },
       {
         id: 'seed_prod_publisher_kit',
@@ -1559,6 +1975,11 @@ Great collaborators do their sharpest work when scope boundaries are unmistakabl
         category: 'Digital Toolkits',
         priceCents: 4900,
         compareAtCents: 6900,
+        priceOptions: [
+          { id: 'solo_license', label: 'Solo Creator License', priceCents: 4900, compareAtCents: 6900 },
+          { id: 'team_license', label: 'Studio Team (5 Seats)', priceCents: 12900, compareAtCents: 17900 },
+          { id: 'agency_unlimited', label: 'Agency Unlimited', priceCents: 24900, compareAtCents: 32900 }
+        ],
         stockCount: 999,
         badge: 'Instant Access',
         imageUrl: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=800&q=80',
@@ -1571,7 +1992,7 @@ Great collaborators do their sharpest work when scope boundaries are unmistakabl
         ],
         delivery: 'Instant digital download & workspace access unlocked immediately',
         contactChannel: 'email',
-        contactEmail: 'desk@pickras.internal'
+        contactEmail: 'getservices2024@gmail.com'
       },
       {
         id: 'seed_prod_lut_monograph',
@@ -1581,6 +2002,11 @@ Great collaborators do their sharpest work when scope boundaries are unmistakabl
         category: 'Photography Assets',
         priceCents: 3400,
         compareAtCents: 0,
+        priceOptions: [
+          { id: 'manual_only', label: 'Lighting Field Manual PDF', priceCents: 1900, compareAtCents: 2500 },
+          { id: 'luts_bundle', label: '12 LUTs + Manual Bundle', priceCents: 3400, compareAtCents: 4800 },
+          { id: 'commercial_suite', label: 'Commercial Studio Suite', priceCents: 7900, compareAtCents: 10900 }
+        ],
         stockCount: 999,
         badge: 'Creator Favorite',
         imageUrl: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80',
@@ -1669,15 +2095,119 @@ Great collaborators do their sharpest work when scope boundaries are unmistakabl
     let serviceAffSearch = '';
     let cart = [];
     let appliedPromo = null;
+    const selectedStoreOptions = {};
+    let displayCurrency = 'USD';
+    try {
+      const savedCur = localStorage.getItem('pickra_currency_v1');
+      if (savedCur && ['USD', 'EUR', 'GBP', 'ETB', 'CAD', 'AUD'].includes(savedCur)) {
+        displayCurrency = savedCur;
+      }
+    } catch {}
 
-    function formatMoney(cents) {
-      return '$' + (cents / 100).toFixed(2);
+    const CURRENCY_CONFIG = {
+      USD: { symbol: '$', rate: 1, decimals: 2 },
+      EUR: { symbol: '€', rate: 0.92, decimals: 2 },
+      GBP: { symbol: '£', rate: 0.79, decimals: 2 },
+      ETB: { symbol: 'ETB ', rate: 125.0, decimals: 0 },
+      CAD: { symbol: 'CA$', rate: 1.38, decimals: 2 },
+      AUD: { symbol: 'A$', rate: 1.53, decimals: 2 }
+    };
+
+    function formatMoney(usdCents) {
+      const cfg = CURRENCY_CONFIG[displayCurrency] || CURRENCY_CONFIG.USD;
+      const converted = (usdCents / 100) * cfg.rate;
+      const formatted = converted.toLocaleString('en-US', {
+        minimumFractionDigits: cfg.decimals,
+        maximumFractionDigits: cfg.decimals
+      });
+      return `${cfg.symbol}${formatted}`;
     }
+
+    function extractUsdCentsFromLabel(label) {
+      const match = String(label || '').replace(/,/g, '').match(/\$\s*(\d+(?:\.\d{1,2})?)/);
+      if (!match) return null;
+      const val = parseFloat(match[1]);
+      return isFinite(val) ? Math.round(val * 100) : null;
+    }
+
+    function formatAffiliatePrice(label) {
+      if (displayCurrency === 'USD') return label;
+      const cents = extractUsdCentsFromLabel(label);
+      if (cents === null) return label;
+      const converted = formatMoney(cents);
+      if (/from\s+/i.test(label)) return `From ${converted}`;
+      return converted;
+    }
+
+    function matchesPriceFilter(minCents, maxCents, filterKey) {
+      if (!filterKey || filterKey === 'all') return true;
+      if (minCents === null) return false;
+      const lo = minCents;
+      const hi = maxCents === null ? minCents : maxCents;
+      if (filterKey === 'under_25') return lo < 2500;
+      if (filterKey === '25_50') return hi >= 2500 && lo <= 5000;
+      if (filterKey === '50_100') return hi >= 5000 && lo <= 10000;
+      if (filterKey === '100_250') return hi >= 10000 && lo <= 25000;
+      if (filterKey === 'over_250') return hi >= 25000;
+      return true;
+    }
+
+    function getProductRange(prod) {
+      const opts = prod.priceOptions || [];
+      if (!opts.length) return { min: prod.priceCents, max: prod.priceCents };
+      let min = opts[0].priceCents;
+      let max = opts[0].priceCents;
+      opts.forEach(o => {
+        if (o.priceCents < min) min = o.priceCents;
+        if (o.priceCents > max) max = o.priceCents;
+      });
+      return { min, max };
+    }
+
+    function getSelectedOptionForProduct(prod, explicitOptId) {
+      const opts = prod.priceOptions || [];
+      if (!opts.length) return null;
+      const targetId = explicitOptId || selectedStoreOptions[prod.id] || opts[0].id;
+      return opts.find(o => o.id === targetId) || opts[0];
+    }
+
+    function setDisplayCurrency(code) {
+      if (!CURRENCY_CONFIG[code]) return;
+      displayCurrency = code;
+      try { localStorage.setItem('pickra_currency_v1', code); } catch {}
+      ['store-currency-select', 'prod-aff-currency-select', 'service-aff-currency-select', 'cart-currency-select'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = code;
+      });
+      renderStoreGoods();
+      renderProductAffiliates();
+      renderServiceAffiliates();
+      renderCart();
+    }
+
+    function toggleContactDropdown(forceState) {
+      const menu = document.getElementById('contact-dropdown-menu');
+      const btn = document.getElementById('nav-btn-contact');
+      if (!menu) return;
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !shouldOpen);
+      if (btn) btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('contact-dropdown-wrap');
+      if (wrap && !wrap.contains(e.target)) {
+        toggleContactDropdown(false);
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') toggleContactDropdown(false);
+    });
 
     // --- Tab Switcher ---
     function switchTab(sectionId, targetCategory) {
       activeSection = sectionId;
-      const views = ['blog', 'store', 'products', 'services', 'about', 'contact', 'privacy', 'admin'];
+      const views = ['blog', 'store', 'products', 'services', 'about', 'contact', 'privacy', 'terms', 'admin'];
       views.forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.toggle('hidden', v !== sectionId);
@@ -1854,59 +2384,86 @@ Great collaborators do their sharpest work when scope boundaries are unmistakabl
     }
 
     // --- Product Contact Helper ---
-    function getProductContactUrl(prod) {
+    function getProductContactUrl(prod, selectedOpt) {
       if (!prod.contactChannel || prod.contactChannel === 'cart') return null;
-      const price = (prod.priceCents / 100).toFixed(2);
+      const effCents = selectedOpt ? selectedOpt.priceCents : prod.priceCents;
+      const price = (effCents / 100).toFixed(2);
+      const optSuffix = selectedOpt ? ` [${selectedOpt.label}]` : '';
       if (prod.contactChannel === 'telegram' && prod.contactTelegram) {
-        const username = prod.contactTelegram.replace(/^@/, '').replace(/^https?:\/\/t\.me\//, '');
-        const text = encodeURIComponent(`Hello! I want to buy "${prod.title}" ($${price}) on Pickras.`);
+        const username = prod.contactTelegram.replace(/^@/, '').replace(/^https?:\/\/t\.me\//, '').replace(/^t\.me\//, '');
+        const text = encodeURIComponent(`Hello! I want to buy "${prod.title}"${optSuffix} ($${price}) on Pickras.`);
         return { url: `https://t.me/${username}?text=${text}`, label: 'Buy via Telegram', type: 'telegram', address: prod.contactTelegram };
       }
       if (prod.contactChannel === 'whatsapp' && prod.contactWhatsApp) {
         const phone = prod.contactWhatsApp.replace(/[^0-9]/g, '');
-        const text = encodeURIComponent(`Hello! I want to buy "${prod.title}" ($${price}) on Pickras.`);
+        const text = encodeURIComponent(`Hello! I want to buy "${prod.title}"${optSuffix} ($${price}) on Pickras.`);
         return { url: `https://wa.me/${phone}?text=${text}`, label: 'Buy via WhatsApp', type: 'whatsapp', address: prod.contactWhatsApp };
       }
       if (prod.contactChannel === 'email' && prod.contactEmail) {
-        const subject = encodeURIComponent(`Purchase Inquiry: ${prod.title}`);
-        const body = encodeURIComponent(`Hello,\n\nI want to buy "${prod.title}" ($${price}) listed on Pickras.\n\nPlease reply with ordering details.`);
+        const subject = encodeURIComponent(`Purchase Inquiry: ${prod.title}${optSuffix}`);
+        const body = encodeURIComponent(`Hello,\n\nI want to buy "${prod.title}"${optSuffix} ($${price}) listed on Pickras.\n\nPlease reply with ordering details.`);
         return { url: `mailto:${prod.contactEmail}?subject=${subject}&body=${body}`, label: 'Contact Seller to Buy', type: 'email', address: prod.contactEmail };
       }
       return null;
+    }
+
+    function selectCardOption(productId, optionId) {
+      selectedStoreOptions[productId] = optionId;
+      renderStoreGoods();
     }
 
     // --- Render Store Goods ---
     function renderStoreGoods() {
       const container = document.getElementById('store-goods-grid');
       const sortVal = document.getElementById('store-sort-select').value;
+      const priceFilterVal = (document.getElementById('store-price-select') && document.getElementById('store-price-select').value) || 'all';
       const q = storeSearch.trim().toLowerCase();
 
       let list = STORE_PRODUCTS.filter(p => {
         if (storeKind !== 'all' && p.kind !== storeKind) return false;
         if (storeCategory !== 'All' && p.category !== storeCategory) return false;
+        if (priceFilterVal !== 'all') {
+          const rng = getProductRange(p);
+          if (!matchesPriceFilter(rng.min, rng.max, priceFilterVal)) return false;
+        }
         if (!q) return true;
         return p.title.toLowerCase().includes(q) || p.summary.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
       });
 
-      if (sortVal === 'price-asc') list.sort((a,b) => a.priceCents - b.priceCents);
-      if (sortVal === 'price-desc') list.sort((a,b) => b.priceCents - a.priceCents);
+      if (sortVal === 'price-asc') list.sort((a,b) => getProductRange(a).min - getProductRange(b).min);
+      if (sortVal === 'price-desc') list.sort((a,b) => getProductRange(b).max - getProductRange(a).max);
       if (sortVal === 'name') list.sort((a,b) => a.title.localeCompare(b.title));
 
       if (list.length === 0) {
         container.innerHTML = `
           <div class="col-span-full p-12 bg-white border border-stone-200 rounded-2xl text-center space-y-3">
             <p class="text-sm font-medium text-stone-800">No products match your current filters</p>
-            <p class="text-xs text-stone-500">Try selecting "All Store Goods" or clearing your search query.</p>
+            <p class="text-xs text-stone-500">Try selecting "All Store Goods", "All Prices", or clearing your search query.</p>
           </div>
         `;
         return;
       }
 
       container.innerHTML = list.map(prod => {
-        const contact = getProductContactUrl(prod);
+        const activeOpt = getSelectedOptionForProduct(prod);
+        const effPrice = activeOpt ? activeOpt.priceCents : prod.priceCents;
+        const effCompare = activeOpt ? (activeOpt.compareAtCents || 0) : prod.compareAtCents;
+        const contact = getProductContactUrl(prod, activeOpt);
         const actionBtn = contact
           ? `<a href="${contact.url}" target="_blank" rel="noopener noreferrer" class="w-full py-2 px-3 ${contact.type === 'whatsapp' ? 'bg-emerald-600 hover:bg-emerald-700' : contact.type === 'telegram' ? 'bg-sky-600 hover:bg-sky-700' : 'bg-[#9A3412] hover:bg-[#7C2D12]'} text-white text-xs font-semibold rounded-lg shadow-sm transition-colors cursor-pointer text-center flex items-center justify-center">${contact.label}</a>`
-          : `<button onclick="addToCart('${prod.id}')" class="w-full py-2 px-3 bg-[#9A3412] hover:bg-[#7C2D12] text-white text-xs font-semibold rounded-lg shadow-sm transition-colors cursor-pointer text-center">Add to Bag</button>`;
+          : `<button onclick="addToCart('${prod.id}', '${activeOpt ? activeOpt.id : ''}')" class="w-full py-2 px-3 bg-[#9A3412] hover:bg-[#7C2D12] text-white text-xs font-semibold rounded-lg shadow-sm transition-colors cursor-pointer text-center">Add to Bag</button>`;
+
+        const optionsHtml = (prod.priceOptions && prod.priceOptions.length > 0)
+          ? `<div class="mb-3 space-y-1">
+              <div class="text-[10px] font-semibold uppercase tracking-wide text-stone-500">Price Options (${prod.priceOptions.length})</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${prod.priceOptions.map(opt => {
+                  const isSel = activeOpt && activeOpt.id === opt.id;
+                  return `<button type="button" onclick="selectCardOption('${prod.id}', '${opt.id}')" class="px-2 py-1 text-[11px] rounded border transition-colors cursor-pointer ${isSel ? 'bg-[#9A3412] text-white border-[#9A3412] font-semibold' : 'bg-[#FBF9F5] text-stone-700 border-stone-200 hover:border-stone-400'}">${opt.label} &middot; <span class="font-mono">${formatMoney(opt.priceCents)}</span></button>`;
+                }).join('')}
+              </div>
+            </div>`
+          : '';
 
         return `
         <div class="group bg-white border border-stone-200/90 rounded-2xl overflow-hidden hover:border-[#9A3412]/50 hover:shadow-lg transition-all flex flex-col justify-between">
@@ -1935,11 +2492,12 @@ Great collaborators do their sharpest work when scope boundaries are unmistakabl
           <div class="p-5 pt-0 border-t border-stone-100 mt-2">
             <div class="flex items-baseline justify-between py-3">
               <div>
-                <span class="text-lg font-bold text-stone-900">${formatMoney(prod.priceCents)}</span>
-                ${prod.compareAtCents > prod.priceCents ? `<span class="ml-2 text-xs text-stone-400 line-through">${formatMoney(prod.compareAtCents)}</span>` : ''}
+                <span class="text-lg font-bold text-stone-900 tabular-nums">${formatMoney(effPrice)}</span>
+                ${effCompare > effPrice ? `<span class="ml-2 text-xs text-stone-400 line-through tabular-nums">${formatMoney(effCompare)}</span>` : ''}
               </div>
               <span class="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-medium">In Stock (${prod.stockCount})</span>
             </div>
+            ${optionsHtml}
             <div class="grid grid-cols-2 gap-2">
               <button onclick="openProductModal('${prod.id}')" class="w-full py-2 px-3 border border-stone-300 hover:bg-stone-50 text-stone-700 text-xs font-medium rounded-lg transition-colors cursor-pointer text-center">
                 Details
@@ -1975,21 +2533,50 @@ Great collaborators do their sharpest work when scope boundaries are unmistakabl
       renderStoreGoods();
     }
 
-    function openProductModal(id) {
+    function selectModalOption(prodId, optionId) {
+      selectedStoreOptions[prodId] = optionId;
+      openProductModal(prodId, optionId);
+      renderStoreGoods();
+    }
+
+    function openProductModal(id, explicitOptId) {
       const prod = STORE_PRODUCTS.find(p => p.id === id);
       if (!prod) return;
+      const activeOpt = getSelectedOptionForProduct(prod, explicitOptId);
+      const effPrice = activeOpt ? activeOpt.priceCents : prod.priceCents;
+      const effCompare = activeOpt ? (activeOpt.compareAtCents || 0) : prod.compareAtCents;
+
       document.getElementById('prod-modal-badge').textContent = prod.badge;
       document.getElementById('prod-modal-title').textContent = prod.title;
-      document.getElementById('prod-modal-price').textContent = formatMoney(prod.priceCents);
-      document.getElementById('prod-modal-compare').textContent = prod.compareAtCents ? formatMoney(prod.compareAtCents) : '';
+      document.getElementById('prod-modal-price').textContent = formatMoney(effPrice);
+      document.getElementById('prod-modal-compare').textContent = effCompare > effPrice ? formatMoney(effCompare) : '';
+      document.getElementById('prod-modal-option-label').textContent = activeOpt ? `· ${activeOpt.label}` : '';
       document.getElementById('prod-modal-img').src = prod.imageUrl;
       document.getElementById('prod-modal-summary').textContent = prod.summary;
       document.getElementById('prod-modal-delivery').textContent = prod.delivery;
+
+      const optContainer = document.getElementById('prod-modal-options');
+      if (prod.priceOptions && prod.priceOptions.length > 0) {
+        optContainer.innerHTML = `
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-stone-500 mb-1.5">Select Price Option / Tier</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${prod.priceOptions.map(opt => {
+              const isSel = activeOpt && activeOpt.id === opt.id;
+              return `<button type="button" onclick="selectModalOption('${prod.id}', '${opt.id}')" class="px-3 py-2 text-left rounded-lg border transition-colors cursor-pointer flex items-center justify-between gap-2 ${isSel ? 'bg-[#9A3412]/10 border-[#9A3412] text-stone-900 font-semibold' : 'bg-white border-stone-200 text-stone-700 hover:border-stone-400'}">
+                <span class="text-xs truncate">${opt.label}</span>
+                <span class="font-mono text-xs tabular-nums shrink-0">${formatMoney(opt.priceCents)}</span>
+              </button>`;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        optContainer.innerHTML = '';
+      }
       
       const hlContainer = document.getElementById('prod-modal-highlights');
       hlContainer.innerHTML = prod.highlights.map(h => `<li>${h}</li>`).join('');
 
-      const contact = getProductContactUrl(prod);
+      const contact = getProductContactUrl(prod, activeOpt);
       const addBtn = document.getElementById('prod-modal-add-btn');
       if (contact) {
         addBtn.textContent = `${contact.label} (${contact.address})`;
@@ -2002,10 +2589,10 @@ Great collaborators do their sharpest work when scope boundaries are unmistakabl
           }
         };
       } else {
-        addBtn.textContent = 'Add to Bag';
+        addBtn.textContent = `Add to Bag · ${formatMoney(effPrice)}`;
         addBtn.className = 'w-full py-3 px-5 bg-[#9A3412] hover:bg-[#7C2D12] text-white text-xs font-semibold rounded-lg shadow-sm transition-colors cursor-pointer text-center';
         addBtn.onclick = () => {
-          addToCart(prod.id);
+          addToCart(prod.id, activeOpt ? activeOpt.id : '');
           closeProductModal();
         };
       }
@@ -2020,11 +2607,16 @@ Great collaborators do their sharpest work when scope boundaries are unmistakabl
     // --- Render Product Affiliates ---
     function renderProductAffiliates() {
       const container = document.getElementById('product-aff-grid');
+      const priceFilterVal = (document.getElementById('prod-aff-price-select') && document.getElementById('prod-aff-price-select').value) || 'all';
       const q = productAffSearch.trim().toLowerCase();
 
       const filtered = PRODUCT_AFFILIATES.filter(item => {
         if (productAffKind !== 'all' && item.kind !== productAffKind) return false;
         if (productAffPlatform !== 'All' && item.platform !== productAffPlatform) return false;
+        if (priceFilterVal !== 'all') {
+          const c = extractUsdCentsFromLabel(item.price);
+          if (!matchesPriceFilter(c, c, priceFilterVal)) return false;
+        }
         if (!q) return true;
         return item.title.toLowerCase().includes(q) || item.summary.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
       });
@@ -2046,8 +2638,8 @@ Great collaborators do their sharpest work when scope boundaries are unmistakabl
               <div class="absolute top-3 left-3 bg-stone-900 text-white text-[10px] font-mono px-2 py-0.5 rounded">
                 ${item.platform}
               </div>
-              <div class="absolute top-3 right-3 bg-amber-500 text-stone-900 text-[10px] font-bold px-2 py-0.5 rounded">
-                ${item.price}
+              <div class="absolute top-3 right-3 bg-amber-500 text-stone-900 text-[10px] font-bold px-2 py-0.5 rounded tabular-nums">
+                ${formatAffiliatePrice(item.price)}
               </div>
             </div>
             <div class="p-5">
@@ -2095,10 +2687,15 @@ Great collaborators do their sharpest work when scope boundaries are unmistakabl
     // --- Render Service Affiliates ---
     function renderServiceAffiliates() {
       const container = document.getElementById('service-aff-grid');
+      const priceFilterVal = (document.getElementById('service-aff-price-select') && document.getElementById('service-aff-price-select').value) || 'all';
       const q = serviceAffSearch.trim().toLowerCase();
 
       const filtered = SERVICE_AFFILIATES.filter(item => {
         if (serviceAffPlatform !== 'All' && item.platform !== serviceAffPlatform) return false;
+        if (priceFilterVal !== 'all') {
+          const c = extractUsdCentsFromLabel(item.price);
+          if (!matchesPriceFilter(c, c, priceFilterVal)) return false;
+        }
         if (!q) return true;
         return item.title.toLowerCase().includes(q) || item.summary.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
       });
@@ -2117,7 +2714,7 @@ Great collaborators do their sharpest work when scope boundaries are unmistakabl
           <div class="space-y-3">
             <div class="flex items-center justify-between">
               <span class="px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-emerald-100 text-emerald-800">${item.tier}</span>
-              <span class="text-sm font-bold text-stone-900 font-mono">${item.price}</span>
+              <span class="text-sm font-bold text-stone-900 font-mono tabular-nums">${formatAffiliatePrice(item.price)}</span>
             </div>
             <h3 class="font-serif text-xl font-medium text-stone-900 leading-snug">${item.title}</h3>
             <p class="text-stone-600 text-xs leading-relaxed">${item.summary}</p>
@@ -2159,26 +2756,37 @@ Great collaborators do their sharpest work when scope boundaries are unmistakabl
       }
     }
 
-    function addToCart(productId) {
+    function addToCart(productId, explicitOptId) {
       const prod = STORE_PRODUCTS.find(p => p.id === productId);
       if (!prod) return;
-      const existing = cart.find(i => i.id === productId);
+      const opt = getSelectedOptionForProduct(prod, explicitOptId);
+      const optId = opt ? opt.id : '';
+      const lineKey = `${prod.id}::${optId}`;
+      const unitPriceCents = opt ? opt.priceCents : prod.priceCents;
+      const existing = cart.find(i => i.lineKey === lineKey);
       if (existing) {
         existing.quantity += 1;
       } else {
-        cart.push({ ...prod, quantity: 1 });
+        cart.push({
+          ...prod,
+          lineKey,
+          optionId: optId,
+          optionLabel: opt ? opt.label : '',
+          priceCents: unitPriceCents,
+          quantity: 1
+        });
       }
       updateCartBadge();
       showToast(`Added ${prod.title.slice(0, 25)}... to bag!`);
       toggleCartDrawer(true);
     }
 
-    function updateCartItemQty(productId, delta) {
-      const item = cart.find(i => i.id === productId);
+    function updateCartItemQty(lineKey, delta) {
+      const item = cart.find(i => i.lineKey === lineKey);
       if (!item) return;
       item.quantity += delta;
       if (item.quantity <= 0) {
-        cart = cart.filter(i => i.id !== productId);
+        cart = cart.filter(i => i.lineKey !== lineKey);
       }
       updateCartBadge();
       renderCart();
@@ -2222,16 +2830,17 @@ Great collaborators do their sharpest work when scope boundaries are unmistakabl
             <img src="${item.imageUrl}" alt="${item.title}" class="w-14 h-14 object-cover rounded-lg bg-stone-100" />
             <div class="flex-1 min-w-0">
               <h4 class="text-xs font-medium text-stone-900 truncate">${item.title}</h4>
-              <p class="text-[11px] text-stone-500 font-mono mt-0.5">${formatMoney(item.priceCents)} &times; ${item.quantity}</p>
+              ${item.optionLabel ? `<div class="text-[11px] font-medium text-[#9A3412] truncate">${item.optionLabel}</div>` : ''}
+              <p class="text-[11px] text-stone-500 font-mono mt-0.5 tabular-nums">${formatMoney(item.priceCents)} &times; ${item.quantity}</p>
               <div class="flex items-center gap-2 mt-2">
-                <button onclick="updateCartItemQty('${item.id}', -1)" class="w-5 h-5 rounded bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold flex items-center justify-center">-</button>
+                <button onclick="updateCartItemQty('${item.lineKey}', -1)" class="w-5 h-5 rounded bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold flex items-center justify-center">-</button>
                 <span class="text-xs font-mono font-medium">${item.quantity}</span>
-                <button onclick="updateCartItemQty('${item.id}', 1)" class="w-5 h-5 rounded bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold flex items-center justify-center">+</button>
-                <button onclick="updateCartItemQty('${item.id}', -999)" class="text-[10px] text-stone-400 hover:text-red-600 ml-2">Remove</button>
+                <button onclick="updateCartItemQty('${item.lineKey}', 1)" class="w-5 h-5 rounded bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold flex items-center justify-center">+</button>
+                <button onclick="updateCartItemQty('${item.lineKey}', -999)" class="text-[10px] text-stone-400 hover:text-red-600 ml-2">Remove</button>
               </div>
             </div>
             <div class="text-right">
-              <span class="text-xs font-bold text-stone-900 font-mono">${formatMoney(itemTotal)}</span>
+              <span class="text-xs font-bold text-stone-900 font-mono tabular-nums">${formatMoney(itemTotal)}</span>
             </div>
           </div>
         `;
@@ -2345,8 +2954,188 @@ Great collaborators do their sharpest work when scope boundaries are unmistakabl
       document.getElementById('auth-modal').classList.add('hidden');
     }
 
+    // --- Cookie Consent & AdSense Helpers ---
+    const INTEGRATED_COOKIE_KEY = 'pickras_cookie_consent_v1';
+    const INTEGRATED_ADSENSE_KEY = 'pickras_adsense_config_v1';
+
+    function loadCookieConsent() {
+      try {
+        const raw = localStorage.getItem(INTEGRATED_COOKIE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function openCookieConsentBanner() {
+      const banner = document.getElementById('cookie-consent-banner');
+      if (banner) banner.classList.remove('hidden');
+    }
+
+    function closeCookieConsentBanner() {
+      const banner = document.getElementById('cookie-consent-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function toggleCookieCustomizePanel() {
+      const panel = document.getElementById('cookie-customize-panel');
+      const saveBtn = document.getElementById('cookie-save-custom-btn');
+      if (panel) panel.classList.toggle('hidden');
+      if (saveBtn) saveBtn.classList.toggle('hidden');
+    }
+
+    function commitCookieConsent(analytics, advertising) {
+      const prefs = {
+        essential: true,
+        analytics: Boolean(analytics),
+        advertising: Boolean(advertising),
+        updatedAtIso: new Date().toISOString(),
+      };
+      try {
+        localStorage.setItem(INTEGRATED_COOKIE_KEY, JSON.stringify(prefs));
+      } catch {}
+      window.adsbygoogle = window.adsbygoogle || [];
+      window.adsbygoogle.requestNonPersonalizedAds = prefs.advertising ? 0 : 1;
+      closeCookieConsentBanner();
+      showToast('Cookie & advertising preferences saved.');
+    }
+
+    function saveCustomCookieConsent() {
+      const analyticsEl = document.getElementById('cookie-pref-analytics');
+      const adsEl = document.getElementById('cookie-pref-advertising');
+      commitCookieConsent(analyticsEl ? analyticsEl.checked : true, adsEl ? adsEl.checked : true);
+    }
+
+    function normalizeAdSensePubId(raw) {
+      const trimmed = String(raw || '').trim();
+      if (!trimmed) return '';
+      if (/^pub-[0-9]{10,20}$/i.test(trimmed)) return 'ca-' + trimmed.toLowerCase();
+      return trimmed.toLowerCase();
+    }
+
+    function buildIntegratedAdsTxt(pubId) {
+      const normalized = normalizeAdSensePubId(pubId);
+      if (!/^ca-pub-[0-9]{10,20}$/.test(normalized)) {
+        return '# Enter your Google AdSense ca-pub-XXXXXXXXXXXXXXXX Publisher ID above to generate your ads.txt line.\n';
+      }
+      const pubNumber = normalized.replace(/^ca-/, '');
+      return `google.com, ${pubNumber}, DIRECT, f08c47fec0942fa0\n`;
+    }
+
+    function updateIntegratedAdsTxtPreview() {
+      const input = document.getElementById('int-adsense-pub-id');
+      const preview = document.getElementById('int-adstxt-preview');
+      const pill = document.getElementById('int-adsense-status-pill');
+      const pubId = normalizeAdSensePubId(input ? input.value : '');
+      const isValid = /^ca-pub-[0-9]{10,20}$/.test(pubId);
+      if (preview) preview.textContent = buildIntegratedAdsTxt(pubId).trim();
+      if (pill) {
+        pill.textContent = isValid ? 'Publisher ID Ready' : 'Pending Publisher ID';
+        pill.className = isValid
+          ? 'px-2.5 py-1 text-[11px] font-semibold rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200'
+          : 'px-2.5 py-1 text-[11px] font-semibold rounded-md bg-amber-50 text-amber-800 border border-amber-200';
+      }
+    }
+
+    function copyIntegratedAdsTxt() {
+      const input = document.getElementById('int-adsense-pub-id');
+      const txt = buildIntegratedAdsTxt(input ? input.value : '');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('Copied ads.txt line to clipboard'));
+      }
+    }
+
+    function downloadIntegratedAdsTxt() {
+      const input = document.getElementById('int-adsense-pub-id');
+      const txt = buildIntegratedAdsTxt(input ? input.value : '');
+      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ads.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function applyIntegratedAdSenseRuntime(cfg) {
+      const pubId = normalizeAdSensePubId(cfg && cfg.publisherId);
+      const isValid = Boolean(cfg && cfg.enabled && /^ca-pub-[0-9]{10,20}$/.test(pubId));
+      const meta = document.querySelector('meta[name="google-adsense-account"]');
+      if (meta) meta.setAttribute('content', isValid ? pubId : '');
+      if (!isValid) return;
+      const existing = document.getElementById('pickras-adsense-script');
+      if (existing) {
+        if (existing.getAttribute('data-ad-client') === pubId) return;
+        existing.remove();
+      }
+      const script = document.createElement('script');
+      script.id = 'pickras-adsense-script';
+      script.async = true;
+      script.crossOrigin = 'anonymous';
+      script.setAttribute('data-ad-client', pubId);
+      script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(pubId)}`;
+      document.head.appendChild(script);
+    }
+
+    function saveIntegratedAdSenseSettings() {
+      const enabledEl = document.getElementById('int-adsense-enabled');
+      const consentEl = document.getElementById('int-cookie-consent-enabled');
+      const pubEl = document.getElementById('int-adsense-pub-id');
+      const blogSlotEl = document.getElementById('int-adsense-blog-slot');
+      const dirSlotEl = document.getElementById('int-adsense-dir-slot');
+      const pubId = normalizeAdSensePubId(pubEl ? pubEl.value : '');
+      if (pubId && !/^ca-pub-[0-9]{10,20}$/.test(pubId)) {
+        showToast('Publisher ID must follow ca-pub-XXXXXXXXXXXXXXXX format.');
+        return;
+      }
+      const cfg = {
+        enabled: Boolean(enabledEl && enabledEl.checked),
+        cookieConsentEnabled: consentEl ? consentEl.checked : true,
+        publisherId: pubId,
+        blogSlotId: blogSlotEl ? blogSlotEl.value.trim() : '',
+        directorySlotId: dirSlotEl ? dirSlotEl.value.trim() : '',
+      };
+      try {
+        localStorage.setItem(INTEGRATED_ADSENSE_KEY, JSON.stringify(cfg));
+      } catch {}
+      updateIntegratedAdsTxtPreview();
+      applyIntegratedAdSenseRuntime(cfg);
+      showToast('Website & AdSense configuration saved.');
+    }
+
     // --- Initial Load ---
     document.addEventListener('DOMContentLoaded', () => {
+      ['store-currency-select', 'prod-aff-currency-select', 'service-aff-currency-select', 'cart-currency-select'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = displayCurrency;
+      });
+      try {
+        const rawAd = localStorage.getItem(INTEGRATED_ADSENSE_KEY);
+        if (rawAd) {
+          const adCfg = JSON.parse(rawAd);
+          const enabledEl = document.getElementById('int-adsense-enabled');
+          const consentEl = document.getElementById('int-cookie-consent-enabled');
+          const pubEl = document.getElementById('int-adsense-pub-id');
+          const blogSlotEl = document.getElementById('int-adsense-blog-slot');
+          const dirSlotEl = document.getElementById('int-adsense-dir-slot');
+          if (enabledEl) enabledEl.checked = Boolean(adCfg.enabled);
+          if (consentEl) consentEl.checked = adCfg.cookieConsentEnabled !== false;
+          if (pubEl) pubEl.value = adCfg.publisherId || '';
+          if (blogSlotEl) blogSlotEl.value = adCfg.blogSlotId || '';
+          if (dirSlotEl) dirSlotEl.value = adCfg.directorySlotId || '';
+          updateIntegratedAdsTxtPreview();
+          applyIntegratedAdSenseRuntime(adCfg);
+        }
+      } catch {}
+      const savedConsent = loadCookieConsent();
+      const consentCheckbox = document.getElementById('int-cookie-consent-enabled');
+      const bannerAllowed = !consentCheckbox || consentCheckbox.checked;
+      if (!savedConsent && bannerAllowed) {
+        openCookieConsentBanner();
+      } else if (savedConsent) {
+        window.adsbygoogle = window.adsbygoogle || [];
+        window.adsbygoogle.requestNonPersonalizedAds = savedConsent.advertising ? 0 : 1;
+      }
       renderBlogArticles();
       renderStoreGoods();
       renderProductAffiliates();

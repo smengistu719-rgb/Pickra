@@ -1,16 +1,19 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
   BookOpen,
   Camera,
+  ChevronDown,
   Edit3,
   Link2,
   Lock,
+  Mail,
   PenSquare,
   Plus,
   RefreshCw,
   Search,
+  Send,
   ShoppingBag,
   Trash2,
   Upload,
@@ -20,12 +23,24 @@ import {
 } from 'lucide-react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import {
+  DEFAULT_CONTACT_EMAIL,
+  DEFAULT_CONTACT_TELEGRAM,
   FirebaseProvider,
   isAuthorizedOwnerEmail,
   isOwnerAccountConfigured,
   OfferDraftInput,
+  sanitizePublicContactEmail,
   useFirebaseApp,
 } from './context/FirebaseContext';
+import { normalizeTelegramContact } from './utils/productContact';
+import {
+  extractUsdCentsFromLabel,
+  matchesUsdPriceRange,
+  PRICE_RANGE_OPTIONS,
+  PriceRangeFilterKey,
+  SUPPORTED_CURRENCIES,
+  SupportedCurrencyCode,
+} from './utils/currency';
 import {
   ActiveSection,
   AffiliateOffer,
@@ -58,7 +73,15 @@ import {
   AboutUsPage,
   ContactUsPage,
   PrivacyAndLegalPage,
+  TermsAndDisclaimerPage,
 } from './components/InfoPages';
+import { CookieConsentBanner } from './components/CookieConsentBanner';
+import { AdSenseSlot } from './components/AdSenseSlot';
+import {
+  CookieConsentPreferences,
+  isValidAdSensePublisherId,
+  loadSavedCookieConsent,
+} from './utils/adsense';
 
 function resolveInitialSection(): ActiveSection {
   try {
@@ -84,6 +107,7 @@ function resolveInitialSection(): ActiveSection {
       sec === 'about' ||
       sec === 'contact' ||
       sec === 'privacy' ||
+      sec === 'terms' ||
       sec === 'write'
     ) {
       if (sec === 'journal') return 'blog';
@@ -141,6 +165,8 @@ function PickraShell() {
     sectionHeaders,
     saveSectionHeader,
     resetSectionHeader,
+    currency,
+    setCurrency,
   } = useFirebaseApp();
 
   const isOwnerEmailConfigured = isOwnerAccountConfigured();
@@ -200,6 +226,24 @@ function PickraShell() {
   const [blogFeedSubscribed, setBlogFeedSubscribed] = useState(false);
   const [blogFeedEmail, setBlogFeedEmail] = useState('');
 
+  // Contact Us quick-channel dropdown
+  const [isContactMenuOpen, setIsContactMenuOpen] = useState(false);
+  const contactMenuRef = useRef<HTMLDivElement | null>(null);
+
+  // Cookie consent preferences & AdSense runtime compliance
+  const [cookiePrefs, setCookiePrefs] =
+    useState<CookieConsentPreferences | null>(() => loadSavedCookieConsent());
+  const [showCookieBanner, setShowCookieBanner] = useState<boolean>(
+    () => loadSavedCookieConsent() === null
+  );
+
+  const publicContactEmail =
+    sanitizePublicContactEmail(siteConfig.contactEmail) ||
+    DEFAULT_CONTACT_EMAIL;
+  const publicContactTelegram = normalizeTelegramContact(
+    siteConfig.contactTelegram || DEFAULT_CONTACT_TELEGRAM
+  );
+
   // Product Affiliate page filters
   const [productKindFilter, setProductKindFilter] = useState<
     'all' | 'physical' | 'digital'
@@ -207,12 +251,16 @@ function PickraShell() {
   const [productPlatformFilter, setProductPlatformFilter] = useState<
     'All' | AffiliatePlatform
   >('All');
+  const [productPriceFilter, setProductPriceFilter] =
+    useState<PriceRangeFilterKey>('all');
   const [productSearch, setProductSearch] = useState('');
 
   // Service Affiliate page filters
   const [servicePlatformFilter, setServicePlatformFilter] = useState<
     'All' | AffiliatePlatform
   >('All');
+  const [servicePriceFilter, setServicePriceFilter] =
+    useState<PriceRangeFilterKey>('all');
   const [serviceSearch, setServiceSearch] = useState('');
 
   // Module-Scoped Affiliate Modal ('products' vs 'services') — Admin Only
@@ -296,6 +344,15 @@ function PickraShell() {
       ) {
         return false;
       }
+      if (productPriceFilter !== 'all') {
+        const priceCents = extractUsdCentsFromLabel(offer.priceLabel);
+        if (
+          priceCents === null ||
+          !matchesUsdPriceRange(priceCents, productPriceFilter)
+        ) {
+          return false;
+        }
+      }
       if (!q) return true;
       return (
         offer.title.toLowerCase().includes(q) ||
@@ -304,7 +361,13 @@ function PickraShell() {
         offer.category.toLowerCase().includes(q)
       );
     });
-  }, [publishedOffers, productKindFilter, productPlatformFilter, productSearch]);
+  }, [
+    publishedOffers,
+    productKindFilter,
+    productPlatformFilter,
+    productPriceFilter,
+    productSearch,
+  ]);
 
   const filteredServices = useMemo(() => {
     const q = serviceSearch.trim().toLowerCase();
@@ -316,6 +379,15 @@ function PickraShell() {
       ) {
         return false;
       }
+      if (servicePriceFilter !== 'all') {
+        const priceCents = extractUsdCentsFromLabel(offer.priceLabel);
+        if (
+          priceCents === null ||
+          !matchesUsdPriceRange(priceCents, servicePriceFilter)
+        ) {
+          return false;
+        }
+      }
       if (!q) return true;
       return (
         offer.title.toLowerCase().includes(q) ||
@@ -324,7 +396,12 @@ function PickraShell() {
         offer.category.toLowerCase().includes(q)
       );
     });
-  }, [publishedOffers, servicePlatformFilter, serviceSearch]);
+  }, [
+    publishedOffers,
+    servicePlatformFilter,
+    servicePriceFilter,
+    serviceSearch,
+  ]);
 
   const firstEnabledPublicSection = useMemo<ActiveSection>(() => {
     if (blogModuleEnabled) return 'blog';
@@ -347,6 +424,27 @@ function PickraShell() {
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
+
+  useEffect(() => {
+    if (!isContactMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (
+        contactMenuRef.current &&
+        !contactMenuRef.current.contains(e.target as Node)
+      ) {
+        setIsContactMenuOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsContactMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [isContactMenuOpen]);
 
   useEffect(() => {
     if (canOpenBackendGate && adminDeniedNotice) {
@@ -402,6 +500,52 @@ function PickraShell() {
     }
   }, [canAccessCreatorAdmin, isOfferModalOpen]);
 
+  useEffect(() => {
+    const validPubId =
+      siteConfig.adsenseEnabled &&
+      isValidAdSensePublisherId(siteConfig.adsensePublisherId)
+        ? siteConfig.adsensePublisherId!.trim()
+        : '';
+
+    const meta = document.querySelector<HTMLMetaElement>(
+      'meta[name="google-adsense-account"]'
+    );
+    if (meta) {
+      meta.content = validPubId;
+    }
+
+    const win = window as unknown as {
+      adsbygoogle?: unknown[] & { requestNonPersonalizedAds?: number };
+    };
+    win.adsbygoogle = win.adsbygoogle || [];
+    win.adsbygoogle.requestNonPersonalizedAds =
+      cookiePrefs?.advertising === false ? 1 : 0;
+
+    if (!validPubId) return;
+
+    const existingScript = document.getElementById('pickras-adsense-script');
+    if (existingScript) {
+      if (existingScript.getAttribute('data-ad-client') === validPubId) {
+        return;
+      }
+      existingScript.remove();
+    }
+
+    const script = document.createElement('script');
+    script.id = 'pickras-adsense-script';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.setAttribute('data-ad-client', validPubId);
+    script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(
+      validPubId
+    )}`;
+    document.head.appendChild(script);
+  }, [
+    siteConfig.adsenseEnabled,
+    siteConfig.adsensePublisherId,
+    cookiePrefs?.advertising,
+  ]);
+
   function syncPublicUrlState(
     nextSection: ActiveSection,
     nextPostSlugOrId: string | null = null,
@@ -431,6 +575,8 @@ function PickraShell() {
           url.pathname = '/contact';
         } else if (nextSection === 'privacy') {
           url.pathname = '/privacy';
+        } else if (nextSection === 'terms') {
+          url.pathname = '/terms';
         } else if (nextSection === 'write') {
           url.pathname = '/write';
         }
@@ -846,17 +992,75 @@ function PickraShell() {
             >
               About Us
             </button>
-            <button
-              type="button"
-              onClick={() => openContactPage('general')}
-              className={`py-1 border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                activeSection === 'contact' || activeSection === 'privacy'
-                  ? 'border-[#9A3412] text-stone-900'
-                  : 'border-transparent hover:text-stone-900'
-              }`}
-            >
-              Contact Us
-            </button>
+            <div ref={contactMenuRef} className="relative">
+              <button
+                type="button"
+                aria-expanded={isContactMenuOpen}
+                aria-haspopup="menu"
+                onClick={() => setIsContactMenuOpen((prev) => !prev)}
+                className={`inline-flex items-center gap-1 py-1 border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  activeSection === 'contact' ||
+                  activeSection === 'privacy' ||
+                  isContactMenuOpen
+                    ? 'border-[#9A3412] text-stone-900'
+                    : 'border-transparent hover:text-stone-900'
+                }`}
+              >
+                <span>Contact Us</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform ${
+                    isContactMenuOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {isContactMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-2 w-72 bg-white border border-stone-200 rounded-xl shadow-lg p-2 z-50 space-y-1 text-left"
+                >
+                  <div className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-stone-400">
+                    Direct Contact Channels
+                  </div>
+                  <a
+                    role="menuitem"
+                    href={`mailto:${publicContactEmail}`}
+                    onClick={() => setIsContactMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-stone-900 bg-[#FBF9F5] hover:bg-[#9A3412] hover:text-white transition-colors"
+                  >
+                    <Mail className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">
+                      Email: {publicContactEmail}
+                    </span>
+                  </a>
+                  <a
+                    role="menuitem"
+                    href={publicContactTelegram.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setIsContactMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-stone-900 bg-sky-50 hover:bg-sky-600 hover:text-white transition-colors"
+                  >
+                    <Send className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">
+                      Telegram: {publicContactTelegram.display}
+                    </span>
+                  </a>
+                  <button
+                    role="menuitem"
+                    type="button"
+                    onClick={() => {
+                      setIsContactMenuOpen(false);
+                      openContactPage('general');
+                    }}
+                    className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold text-[#9A3412] hover:bg-[#F3EFE8] transition-colors cursor-pointer"
+                  >
+                    <span>Open Contact &amp; Support Page</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+            </div>
             {canAccessCreatorAdmin && (
               <button
                 type="button"
@@ -1000,6 +1204,15 @@ function PickraShell() {
             }`}
           >
             Privacy
+          </button>
+          <button
+            type="button"
+            onClick={() => navigateToSection('terms')}
+            className={`whitespace-nowrap shrink-0 ${
+              activeSection === 'terms' ? 'text-[#9A3412] font-semibold' : ''
+            }`}
+          >
+            Terms
           </button>
           {canAccessCreatorAdmin && (
             <button
@@ -1191,6 +1404,36 @@ function PickraShell() {
                     canEdit={canAccessCreatorAdmin}
                     selectClassName="px-3 py-2 text-xs font-medium bg-white border border-stone-200 rounded-lg text-stone-700 focus:outline-none focus:border-[#9A3412]"
                   />
+
+                  <select
+                    aria-label="Filter affiliate products by price range"
+                    value={productPriceFilter}
+                    onChange={(e) =>
+                      setProductPriceFilter(e.target.value as PriceRangeFilterKey)
+                    }
+                    className="px-3 py-2 text-xs font-medium bg-white border border-stone-200 rounded-lg text-stone-700 focus:outline-none focus:border-[#9A3412] cursor-pointer"
+                  >
+                    {PRICE_RANGE_OPTIONS.map((opt) => (
+                      <option key={opt.key} value={opt.key}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    aria-label="Select display currency"
+                    value={currency}
+                    onChange={(e) =>
+                      setCurrency(e.target.value as SupportedCurrencyCode)
+                    }
+                    className="px-3 py-2 text-xs font-mono font-medium bg-[#F3EFE8] border border-stone-200 rounded-lg text-stone-800 focus:outline-none focus:border-[#9A3412] cursor-pointer"
+                  >
+                    {SUPPORTED_CURRENCIES.map((cur) => (
+                      <option key={cur.code} value={cur.code}>
+                        {cur.code} ({cur.symbol})
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div className="relative w-full lg:w-72">
@@ -1254,6 +1497,7 @@ function PickraShell() {
                       onClick={() => {
                         setProductKindFilter('all');
                         setProductPlatformFilter('All');
+                        setProductPriceFilter('all');
                         setProductSearch('');
                       }}
                       className="text-xs font-semibold text-[#9A3412] hover:underline cursor-pointer"
@@ -1301,6 +1545,15 @@ function PickraShell() {
                     </div>
                   ))}
                 </div>
+              )}
+
+              {filteredProducts.length > 0 && (
+                <AdSenseSlot
+                  enabled={siteConfig.adsenseEnabled}
+                  publisherId={siteConfig.adsensePublisherId}
+                  slotId={siteConfig.adsenseDirectorySlotId}
+                  format="auto"
+                />
               )}
             </section>
           )
@@ -1384,6 +1637,36 @@ function PickraShell() {
                     canEdit={canAccessCreatorAdmin}
                     selectClassName="px-3 py-2 text-xs font-medium bg-white border border-stone-200 rounded-lg text-stone-700 focus:outline-none focus:border-[#9A3412]"
                   />
+
+                  <select
+                    aria-label="Filter affiliate services by price range"
+                    value={servicePriceFilter}
+                    onChange={(e) =>
+                      setServicePriceFilter(e.target.value as PriceRangeFilterKey)
+                    }
+                    className="px-3 py-2 text-xs font-medium bg-white border border-stone-200 rounded-lg text-stone-700 focus:outline-none focus:border-[#9A3412] cursor-pointer"
+                  >
+                    {PRICE_RANGE_OPTIONS.map((opt) => (
+                      <option key={opt.key} value={opt.key}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    aria-label="Select display currency"
+                    value={currency}
+                    onChange={(e) =>
+                      setCurrency(e.target.value as SupportedCurrencyCode)
+                    }
+                    className="px-3 py-2 text-xs font-mono font-medium bg-[#F3EFE8] border border-stone-200 rounded-lg text-stone-800 focus:outline-none focus:border-[#9A3412] cursor-pointer"
+                  >
+                    {SUPPORTED_CURRENCIES.map((cur) => (
+                      <option key={cur.code} value={cur.code}>
+                        {cur.code} ({cur.symbol})
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div className="relative w-full lg:w-72">
@@ -1447,6 +1730,7 @@ function PickraShell() {
                       type="button"
                       onClick={() => {
                         setServicePlatformFilter('All');
+                        setServicePriceFilter('all');
                         setServiceSearch('');
                       }}
                       className="text-xs font-semibold text-[#9A3412] hover:underline cursor-pointer"
@@ -1495,6 +1779,15 @@ function PickraShell() {
                   ))}
                 </div>
               )}
+
+              {filteredServices.length > 0 && (
+                <AdSenseSlot
+                  enabled={siteConfig.adsenseEnabled}
+                  publisherId={siteConfig.adsensePublisherId}
+                  slotId={siteConfig.adsenseDirectorySlotId}
+                  format="auto"
+                />
+              )}
             </section>
           )
         ) : activeSection === 'about' ? (
@@ -1513,6 +1806,15 @@ function PickraShell() {
           <PrivacyAndLegalPage
             canAccessCreatorAdmin={canAccessCreatorAdmin}
             onOpenContactWithCategory={openContactPage}
+            onOpenTerms={() => navigateToSection('terms')}
+            onOpenCookieSettings={() => setShowCookieBanner(true)}
+          />
+        ) : activeSection === 'terms' ? (
+          <TermsAndDisclaimerPage
+            canAccessCreatorAdmin={canAccessCreatorAdmin}
+            onNavigateSection={navigateToSection}
+            onOpenContactWithCategory={openContactPage}
+            onOpenCookieSettings={() => setShowCookieBanner(true)}
           />
         ) : !blogModuleEnabled && !canAccessCreatorAdmin ? (
           renderPausedModuleNotice('Pickras Blog')
@@ -2120,6 +2422,13 @@ function PickraShell() {
                   </form>
                 )}
               </div>
+
+              <AdSenseSlot
+                enabled={siteConfig.adsenseEnabled}
+                publisherId={siteConfig.adsensePublisherId}
+                slotId={siteConfig.adsenseBlogSlotId}
+                format="auto"
+              />
             </section>
           </div>
         )}
@@ -2674,6 +2983,22 @@ function PickraShell() {
               >
                 Contact Us
               </button>
+              <a
+                href={`mailto:${publicContactEmail}`}
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-stone-800 bg-white border border-stone-200 hover:border-[#9A3412] hover:text-[#9A3412] rounded-md transition-colors whitespace-nowrap shrink-0"
+              >
+                <Mail className="w-3 h-3" />
+                <span>{publicContactEmail}</span>
+              </a>
+              <a
+                href={publicContactTelegram.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-sky-800 bg-white border border-sky-200 hover:bg-sky-600 hover:text-white rounded-md transition-colors whitespace-nowrap shrink-0"
+              >
+                <Send className="w-3 h-3" />
+                <span>{publicContactTelegram.display}</span>
+              </a>
               <button
                 type="button"
                 onClick={() => navigateToSection('privacy')}
@@ -2684,6 +3009,24 @@ function PickraShell() {
                 }`}
               >
                 Privacy &amp; Data Policy
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateToSection('terms')}
+                className={`hover:text-stone-900 cursor-pointer whitespace-nowrap shrink-0 ${
+                  activeSection === 'terms'
+                    ? 'font-semibold text-[#9A3412]'
+                    : ''
+                }`}
+              >
+                Terms &amp; Disclosures
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowCookieBanner(true)}
+                className="hover:text-stone-900 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                Cookie Settings
               </button>
               <button
                 type="button"
@@ -2700,6 +3043,18 @@ function PickraShell() {
           </div>
         </div>
       </footer>
+
+      <CookieConsentBanner
+        visible={siteConfig.cookieConsentEnabled !== false && showCookieBanner}
+        initialPrefs={cookiePrefs}
+        onSaved={(nextPrefs) => {
+          setCookiePrefs(nextPrefs);
+          setShowCookieBanner(false);
+        }}
+        onDismiss={() => setShowCookieBanner(false)}
+        onOpenPrivacy={() => navigateToSection('privacy')}
+        onOpenTerms={() => navigateToSection('terms')}
+      />
     </div>
   );
 }

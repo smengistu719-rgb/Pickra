@@ -1,0 +1,4 @@
+# Pickras Authorized Digital Sellers (IAB ads.txt)
+# Replace the commented line below with your live Google AdSense Publisher record
+# generated in /admin -> Global Site Settings -> Google AdSense & Compliance:
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

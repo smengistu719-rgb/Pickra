@@ -244,7 +244,8 @@ export type SectionHeaderKey =
   | 'serviceAffiliateMasthead'
   | 'aboutMasthead'
   | 'contactMasthead'
-  | 'privacyMasthead';
+  | 'privacyMasthead'
+  | 'termsMasthead';
 
 export interface SectionHeaderCopy {
   kicker: string;
@@ -302,7 +303,13 @@ export const DEFAULT_SECTION_HEADERS: Record<SectionHeaderKey, SectionHeaderCopy
     kicker: 'Privacy, Data Protection & Private Issues',
     title: 'How Pickras Protects Buyer, Seller & Reader Privacy',
     subtitle:
-      'Clear, enforceable privacy commitments backed by split-collection Firestore isolation, vaulted digital assets, masked payment references, and confidential private-issue escalation.',
+      'Clear, enforceable privacy commitments backed by split-collection Firestore isolation, vaulted digital assets, masked payment references, advertising cookie transparency, and confidential escalation.',
+  },
+  termsMasthead: {
+    kicker: 'Terms of Service, Editorial Standards & Disclosures',
+    title: 'Terms of Use, Affiliate Disclosure & Advertising Policy',
+    subtitle:
+      'Clear rules governing Pickras editorial journalism, direct Store purchases, creator seller responsibilities, affiliate referrals, and Google AdSense advertising standards.',
   },
 };
 
@@ -532,6 +539,76 @@ export interface BlogPost {
   updatedAtMs: number;
 }
 
+export interface ProductPriceOption {
+  id: string;
+  label: string;
+  priceCents: number;
+  compareAtCents: number;
+}
+
+export function serializePriceOption(opt: ProductPriceOption): string {
+  const safeId = (opt.id || `opt_${Date.now()}`)
+    .replace(/::/g, '-')
+    .replace(/[^a-zA-Z0-9_-]/g, '')
+    .slice(0, 28) || 'opt';
+  const safeLabel = (opt.label || 'Standard')
+    .replace(/::/g, ' - ')
+    .replace(/[\r\n]+/g, ' ')
+    .trim()
+    .slice(0, 64);
+  const safePrice = Math.max(
+    100,
+    Math.min(10000000, Math.round(Number(opt.priceCents) || 1000))
+  );
+  const rawCompare = Math.max(
+    0,
+    Math.min(10000000, Math.round(Number(opt.compareAtCents) || 0))
+  );
+  const safeCompare = rawCompare > safePrice ? rawCompare : 0;
+  return `${safeId}::${safeLabel}::${safePrice}::${safeCompare}`.slice(0, 140);
+}
+
+export function parsePriceOptions(entries?: unknown): ProductPriceOption[] {
+  if (!Array.isArray(entries)) return [];
+  const parsed: ProductPriceOption[] = [];
+  for (const raw of entries) {
+    if (parsed.length >= 6) break;
+    if (typeof raw === 'string') {
+      const parts = raw.split('::');
+      if (parts.length < 3) continue;
+      const label = parts[1].trim();
+      const priceCents = Math.round(Number(parts[2]));
+      const compareAtCents = Math.round(Number(parts[3] || 0));
+      if (!label || !Number.isFinite(priceCents) || priceCents < 100) continue;
+      parsed.push({
+        id: parts[0].trim() || `opt_${parsed.length + 1}`,
+        label: label.slice(0, 64),
+        priceCents: Math.min(10000000, priceCents),
+        compareAtCents:
+          Number.isFinite(compareAtCents) && compareAtCents > priceCents
+            ? Math.min(10000000, compareAtCents)
+            : 0,
+      });
+    } else if (raw && typeof raw === 'object') {
+      const obj = raw as Partial<ProductPriceOption>;
+      const label = String(obj.label || '').trim();
+      const priceCents = Math.round(Number(obj.priceCents || 0));
+      const compareAtCents = Math.round(Number(obj.compareAtCents || 0));
+      if (!label || !Number.isFinite(priceCents) || priceCents < 100) continue;
+      parsed.push({
+        id: String(obj.id || `opt_${parsed.length + 1}`).slice(0, 28),
+        label: label.slice(0, 64),
+        priceCents: Math.min(10000000, priceCents),
+        compareAtCents:
+          Number.isFinite(compareAtCents) && compareAtCents > priceCents
+            ? Math.min(10000000, compareAtCents)
+            : 0,
+      });
+    }
+  }
+  return parsed;
+}
+
 export interface DirectProduct {
   id: string;
   sellerId: string;
@@ -543,6 +620,7 @@ export interface DirectProduct {
   sku: string;
   priceCents: number;
   compareAtCents: number;
+  priceOptions?: ProductPriceOption[];
   stockCount: number;
   badgeLabel: string;
   imageKey: string;
@@ -566,6 +644,32 @@ export interface DirectProduct {
   isSeed?: boolean;
   createdAtMs: number;
   updatedAtMs: number;
+}
+
+export function getProductEffectivePriceRange(product: DirectProduct): {
+  minCents: number;
+  maxCents: number;
+  hasOptions: boolean;
+} {
+  const opts = product.priceOptions || [];
+  if (opts.length === 0) {
+    return {
+      minCents: product.priceCents,
+      maxCents: product.priceCents,
+      hasOptions: false,
+    };
+  }
+  let minCents = opts[0].priceCents;
+  let maxCents = opts[0].priceCents;
+  for (const o of opts) {
+    if (o.priceCents < minCents) minCents = o.priceCents;
+    if (o.priceCents > maxCents) maxCents = o.priceCents;
+  }
+  return {
+    minCents,
+    maxCents,
+    hasOptions: opts.length > 0,
+  };
 }
 
 export interface DeliveredDigitalAsset {
@@ -643,9 +747,15 @@ export interface SiteConfig {
   aboutMission?: string;
   aboutStory?: string;
   contactEmail?: string;
+  contactTelegram?: string;
   contactPhone?: string;
   contactLocation?: string;
   privacyPolicySummary?: string;
+  adsenseEnabled?: boolean;
+  adsensePublisherId?: string;
+  adsenseBlogSlotId?: string;
+  adsenseDirectorySlotId?: string;
+  cookieConsentEnabled?: boolean;
   updatedBy: string;
   updatedAtMs: number;
 }
@@ -729,6 +839,9 @@ export interface AdminRecord {
 export interface CartItem {
   productId: string;
   quantity: number;
+  optionId?: string;
+  optionLabel?: string;
+  optionPriceCents?: number;
 }
 
 export interface UserProfile {
@@ -761,5 +874,6 @@ export type ActiveSection =
   | 'about'
   | 'contact'
   | 'privacy'
+  | 'terms'
   | 'write'
   | 'studio';
